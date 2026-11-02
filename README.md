@@ -8,7 +8,7 @@ Wallets: EVM via wagmi, Solana via Phantom/Solflare, Bitcoin via bigmi, Tron via
 
 - Tron is a first-class family, with a **gas station in the swap flow** (Energy / Bandwidth / TRX, rental on the go).
 - Four families in one quote — EVM, Solana, Bitcoin, Tron — instead of an EVM-only router with a Tron footnote.
-- **Coming soon (not live):** swap to fiat and receive it in a bank account; more markets. These are labelled as coming soon in the UI and are not an offer.
+- **Coming soon (not live):** cash-out to **USD**, **AED** and **INR** (bank payout); more markets. Labelled as coming soon in the UI and not an offer.
 
 Terms and conditions apply to every quote, swap, bridge and Tron gas action. See `#/terms`, `#/risks` and `#/privacy`.
 
@@ -45,14 +45,14 @@ Or connect the Git repo in the Vercel dashboard. `vercel.json` already sets the 
 After deploy, confirm:
 
 - [ ] First visit shows the Why Current popup; Continue stays disabled until terms are accepted
-- [ ] Terms blanket is visible under the app
+- [ ] Terms blanket mentions USD / AED / INR cash-out as not live
 - [ ] Quotes return on the live domain (key allowlist matches)
 - [ ] Connect + a same-chain swap signs
 - [ ] A Tron pair surfaces the gas station
 - [ ] A cross-chain route shows Resume if you refresh mid-bridge
 - [ ] Risks / Terms / Privacy open from the footer
 - [ ] Activity stores a receipt after a completed transfer
-- [ ] Coming-soon copy is not presented as a live feature
+- [ ] Coming-soon fiat chips are not presented as selectable live routes
 
 ### Cloudflare Pages / Netlify
 
@@ -70,6 +70,6 @@ Connect the repo, build command `npm run build`, output `dist`. `public/_headers
 ## What this build does not do
 
 - It does not custody funds or recover a bad recipient.
-- It does not convert to fiat or pay out to a bank account.
+- It does not convert to USD, AED or INR or pay out to a bank account.
 - It does not persist an in-flight SDK loop across devices — only this browser, so you can Resume after a refresh.
 - The LI.FI API key is public in the client. Domain restriction in the portal is the access control.

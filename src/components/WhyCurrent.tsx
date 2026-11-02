@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { FIAT_CURRENCIES, FIAT_LIST } from '../lib/fiat'
 
 const STORAGE_KEY = 'current.why.accepted.v1'
 const AUTO_CLOSE_MS = 5000
@@ -143,8 +144,11 @@ export function WhyCurrent({
             <li>
               <span className="why-tag is-soon">Coming soon</span>
               <div>
-                <strong>Swap to fiat, land in your bank</strong>
-                <p>Crypto to local currency, paid to a bank account. Not live. Not an offer.</p>
+                <strong>Cash out to {FIAT_LIST}</strong>
+                <p>
+                  Crypto to bank in {FIAT_CURRENCIES.map((c) => c.code).join(' · ')}. Not live. Not an offer of
+                  money transmission.
+                </p>
               </div>
             </li>
             <li>
@@ -160,8 +164,8 @@ export function WhyCurrent({
         <div className="why-foot">
           <aside className="why-blanket">
             <strong>Terms and conditions apply</strong> to every quote, swap, bridge and Tron gas action on
-            Current, including this preview of coming-soon features. Coming-soon items are product direction
-            only — not live, not solicited, and not guaranteed. Current never takes custody.{' '}
+            Current, including {FIAT_LIST} cash-out and other coming-soon features. Coming-soon items are
+            product direction only — not live, not solicited, and not guaranteed. Current never takes custody.{' '}
             <a href="#/terms">Terms</a> · <a href="#/risks">Risks</a> · <a href="#/privacy">Privacy</a>
           </aside>
 

@@ -28,8 +28,8 @@ function Footer() {
   return (
     <>
       <p className="terms-blanket">
-        Terms and conditions apply to all quotes, swaps, bridges and Tron gas. Fiat-to-bank and extra
-        markets are coming soon and are <em>not live</em>. By using Current you accept the{' '}
+        Terms and conditions apply to all quotes, swaps, bridges and Tron gas. Cash-out to USD, AED and
+        INR, and extra markets, are coming soon and are <em>not live</em>. By using Current you accept the{' '}
         <a href="#/terms">Terms</a>, <a href="#/risks">Risks</a> and <a href="#/privacy">Privacy</a>{' '}
         policy.
       </p>
@@ -104,7 +104,7 @@ export default function App() {
               </h1>
                   <p className="lede">
                     One composer for every swap and bridge — Ethereum, Base, Arbitrum, Solana, Bitcoin and Tron, priced
-                    and compared before you sign.
+                    and compared before you sign. Cash-out to USD, AED and INR is coming soon.
                   </p>
 
                   <RouteMap transfer={transfer} />

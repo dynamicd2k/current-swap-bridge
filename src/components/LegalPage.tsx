@@ -25,6 +25,10 @@ const PAGES: Record<LegalSlug, { title: string; kicker: string; body: { heading:
         heading: 'Not financial advice',
         text: 'Current is software, not a broker, custodian or advisor. Supported networks, tokens and routes can change. Use only funds you can afford to put at on-chain risk.',
       },
+      {
+        heading: 'Fiat cash-out is not live',
+        text: 'USD, AED and INR bank payouts are product direction only. Current cannot convert crypto to those currencies or deposit to a bank account in this build. If that ships later, it will run through licensed partners with their own risks, KYC and fees.',
+      },
     ],
   },
   terms: {
@@ -41,7 +45,7 @@ const PAGES: Record<LegalSlug, { title: string; kicker: string; body: { heading:
       },
       {
         heading: 'Coming soon is not live',
-        text: 'Announcements such as swap-to-fiat, bank-account payouts, and additional markets are product direction only. They are not available in this interface, not an offer or solicitation, and not a commitment to launch. Fiat conversion and bank deposits, if offered later, will be provided only where lawful and may require licensed partners, identity checks and extra terms. Current does not currently transmit fiat or hold bank accounts.',
+        text: 'Announcements such as cash-out to USD, AED and INR (bank payouts) and additional markets are product direction only. They are not available in this interface, not an offer or solicitation, and not a commitment to launch. USD, AED and INR conversion and bank deposits, if offered later, will be provided only where lawful and may require licensed partners, identity checks and extra terms. Current does not currently transmit fiat or hold bank accounts.',
       },
       {
         heading: 'Your responsibility',

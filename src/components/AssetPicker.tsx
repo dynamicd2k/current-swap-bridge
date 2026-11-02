@@ -4,6 +4,7 @@ import { useChains } from '../hooks/useChains'
 import { tokenKey, useChainTokens, useTokenBalances, useTokenByAddress } from '../hooks/useTokens'
 import { useWallets } from '../hooks/useWallets'
 import { familyOf, isNativeToken } from '../lib/chains'
+import { FIAT_CURRENCIES, FIAT_LIST } from '../lib/fiat'
 import { fmtUSD, fmtUnits, toNumber } from '../lib/format'
 import { useSwap } from '../state/swap'
 import { useUi } from '../state/ui'
@@ -147,6 +148,26 @@ export function AssetPicker() {
                 autoComplete="off"
               />
             </label>
+
+            {side === 'to' && (
+              <aside className="fiat-soon" aria-label={`Cash-out to ${FIAT_LIST} coming soon`}>
+                <div className="fiat-soon-head">
+                  <span className="fiat-soon-tag">Coming soon</span>
+                  <strong>Cash out to {FIAT_LIST}</strong>
+                </div>
+                <p>Bank payout in US Dollar, UAE Dirham or Indian Rupee. Not live in this build.</p>
+                <ul>
+                  {FIAT_CURRENCIES.map((fiat) => (
+                    <li key={fiat.code}>
+                      <button type="button" className="fiat-soon-chip" disabled title={`${fiat.name} · ${fiat.region}`}>
+                        <span>{fiat.code}</span>
+                        <small>{fiat.name}</small>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+            )}
 
             <ul className="token-list">
               {tokens.isLoading &&
