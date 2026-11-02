@@ -63,11 +63,11 @@ export default function App() {
                   <p className="eyebrow">
                     <span className="live-dot" aria-hidden /> Live across 10 networks
                   </p>
-                  <h1>
-                    Move money
-                    <br />
-                    like <em>light.</em>
-                  </h1>
+              <h1>
+                Move money{' '}
+                <br />
+                like <em>light.</em>
+              </h1>
                   <p className="lede">
                     One composer for every swap and bridge — Ethereum, Base, Arbitrum, Solana, Bitcoin and Tron, priced
                     and compared before you sign.

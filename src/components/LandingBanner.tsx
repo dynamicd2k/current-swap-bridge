@@ -10,7 +10,7 @@ export function LandingBanner() {
           Live across {NETWORKS.length} networks
         </p>
         <h1>
-          Move money
+          Move money{' '}
           <br />
           like <em>light.</em>
         </h1>

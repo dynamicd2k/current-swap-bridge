@@ -6,11 +6,14 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
+  max-width: 100%;
+  overflow-x: hidden;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
@@ -1126,16 +1129,125 @@ noscript {
 @keyframes ticker-move { to { transform: translateX(-100%); } }
 
 @media (max-width: 1099px) {
-  .layout.is-ready {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .layout.is-landing {
-    grid-template-columns: minmax(0, min(480px, 100%));
+    grid-template-columns: minmax(0, min(520px, 100%));
     justify-content: center;
   }
 
-  .showcase { position: static; }
+  /* Squeezed widths (MetaMask sidebar): keep composer + itinerary, drop the marketing column. */
+  .layout.is-ready {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr);
+  }
+
+  .showcase {
+    display: none;
+  }
+}
+
+/* Compact windows (MetaMask sidebar, split view, short laptops): one screen, no page scroll. */
+@media (min-width: 680px) {
+  :root {
+    --gutter: 12px;
+    --shell-pad: 12px;
+    --text-inset: 12px;
+  }
+
+  html,
+  body {
+    height: 100%;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  #root {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .header {
+    padding: 8px var(--gutter);
+    flex: none;
+  }
+
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+  }
+
+  .brand-name {
+    font-size: 20px;
+  }
+
+  .connect-trigger,
+  .activity-trigger {
+    height: 34px;
+  }
+
+  .stage {
+    max-width: none;
+    min-height: 0;
+    padding: 6px var(--gutter) 4px;
+    display: flex;
+    flex: 1;
+  }
+
+  .layout {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .layout.is-landing {
+    align-content: stretch;
+  }
+
+  .landing-stack,
+  .composer {
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .landing-stack .deck,
+  .composer .deck {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    border-radius: 0 0 20px 20px;
+  }
+
+  .composer .deck {
+    border-radius: 20px;
+  }
+
+  .ticker {
+    height: 34px;
+    margin: 0 var(--gutter);
+    flex: none;
+  }
+
+  .ticker-item {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .ticker-label {
+    padding: 0 12px;
+    font-size: 11px;
+  }
+
+  .footer {
+    flex: none;
+    padding: 6px var(--gutter);
+    min-height: 0;
+    font-size: 12.5px;
+    gap: 8px 16px;
+  }
 }
 
 /* Desktop: header, three panels, and footer share one screen. */
@@ -1204,9 +1316,9 @@ noscript {
   }
 
   .layout.is-landing {
-    grid-template-columns: minmax(440px, 540px);
+    grid-template-columns: minmax(0, min(540px, 100%));
     justify-content: center;
-    align-content: center;
+    align-content: stretch;
   }
 
   .landing-banner {
@@ -1355,6 +1467,80 @@ noscript {
   .ticker-label {
     padding: 0 14px;
     font-size: 12px;
+  }
+}
+
+/* Extra-tight: MetaMask open, short displays, or squeezed width. */
+@media (min-width: 680px) and (max-height: 860px), (min-width: 680px) and (max-width: 1099px) {
+  .landing-banner {
+    padding: 10px 14px 8px;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .landing-kicker {
+    height: 24px;
+    font-size: 11px;
+    padding: 0 10px 0 8px;
+  }
+
+  .landing-banner h1 {
+    margin-top: 6px;
+    font-size: clamp(22px, 3.2vw, 28px);
+    line-height: 1.08;
+  }
+
+  .landing-banner h1 br {
+    display: none;
+  }
+
+  .landing-lede,
+  .landing-networks {
+    display: none;
+  }
+
+  .landing-stack .deck {
+    border-radius: 0 0 18px 18px;
+  }
+
+  .showcase h1 {
+    font-size: clamp(24px, 2.4vw, 32px);
+  }
+
+  .lede {
+    display: none;
+  }
+}
+
+@media (min-width: 680px) and (max-height: 760px) {
+  .ticker {
+    display: none;
+  }
+
+  .footer span:last-child {
+    display: none;
+  }
+
+  .header {
+    padding: 6px var(--gutter);
+  }
+}
+
+@media (min-width: 680px) and (max-width: 860px) {
+  .layout.is-ready {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1.2fr) minmax(220px, 0.9fr);
+  }
+
+  .deck-note {
+    display: none;
+  }
+
+  .activity-trigger .pill-value {
+    display: none;
+  }
+
+  .connect-trigger {
+    min-width: 0;
   }
 }
 
