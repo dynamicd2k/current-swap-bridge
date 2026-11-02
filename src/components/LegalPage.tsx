@@ -36,6 +36,14 @@ const PAGES: Record<LegalSlug, { title: string; kicker: string; body: { heading:
         text: 'Current is a non-custodial interface for swapping and bridging. It displays routes from LI.FI and lets you sign the transactions those routes require. Current is not a party to those transactions.',
       },
       {
+        heading: 'Terms apply as a blanket',
+        text: 'These terms cover every use of Current: viewing quotes, connecting a wallet, swapping, bridging, renting Tron Energy, and reading coming-soon product notes. Using the interface means you accept them. If you do not agree, do not use Current.',
+      },
+      {
+        heading: 'Coming soon is not live',
+        text: 'Announcements such as swap-to-fiat, bank-account payouts, and additional markets are product direction only. They are not available in this interface, not an offer or solicitation, and not a commitment to launch. Fiat conversion and bank deposits, if offered later, will be provided only where lawful and may require licensed partners, identity checks and extra terms. Current does not currently transmit fiat or hold bank accounts.',
+      },
+      {
         heading: 'Your responsibility',
         text: 'You are responsible for your wallets, keys, recipient addresses, network fees and tax reporting. Always verify the destination address and chain before you sign. Current does not guarantee that a route will complete or that you will receive the quoted amount.',
       },

@@ -1,14 +1,19 @@
 const NETWORKS = ['Ethereum', 'Base', 'Arbitrum', 'Optimism', 'Polygon', 'BNB', 'Avalanche', 'Solana', 'Bitcoin', 'Tron']
 
 /** Brand strip that sits attached above the composer on the empty landing state. */
-export function LandingBanner() {
+export function LandingBanner({ onWhy }: { onWhy: () => void }) {
   return (
     <aside className="landing-banner" aria-label="Welcome">
       <div className="landing-banner-copy">
-        <p className="landing-kicker">
-          <span className="live-dot" aria-hidden />
-          Live across {NETWORKS.length} networks
-        </p>
+        <div className="landing-banner-top">
+          <p className="landing-kicker">
+            <span className="live-dot" aria-hidden />
+            Live across {NETWORKS.length} networks
+          </p>
+          <button type="button" className="landing-why" onClick={onWhy}>
+            Why Current
+          </button>
+        </div>
         <h1>
           Move money{' '}
           <br />

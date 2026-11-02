@@ -1,8 +1,18 @@
 # Current — swap & bridge
 
-Static dApp (no backend) with a custom UI on the [LI.FI SDK](https://docs.li.fi/sdk/overview). Chains: **Ethereum**, **Base**, **Arbitrum**, **Solana**, **Bitcoin**, **Tron**, plus Optimism, Polygon, BNB and Avalanche.
+Non-custodial dApp (no backend) with a custom UI on the [LI.FI SDK](https://docs.li.fi/sdk/overview). One composer for **Ethereum**, **Base**, **Arbitrum**, **Optimism**, **Polygon**, **BNB**, **Avalanche**, **Solana**, **Bitcoin** and **Tron**.
 
 Wallets: EVM via wagmi, Solana via Phantom/Solflare, Bitcoin via bigmi, Tron via TronLink / MetaMask / OKX / Trust. Quotes work before any wallet is connected; a wallet is only needed to sign.
+
+**Why Current is not “another aggregator”**
+
+- Tron is a first-class family, with a **gas station in the swap flow** (Energy / Bandwidth / TRX, rental on the go).
+- Four families in one quote — EVM, Solana, Bitcoin, Tron — instead of an EVM-only router with a Tron footnote.
+- **Coming soon (not live):** swap to fiat and receive it in a bank account; more markets. These are labelled as coming soon in the UI and are not an offer.
+
+Terms and conditions apply to every quote, swap, bridge and Tron gas action. See `#/terms`, `#/risks` and `#/privacy`.
+
+Y Combinator application notes: [YC.md](./YC.md).
 
 ## Quick start
 
@@ -15,52 +25,51 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-## Go live
+## Go live on Vercel
 
-Vite bakes `VITE_*` values into the JS at **build** time. Set them on the host, then build.
+Vite bakes `VITE_*` values into the JS at **build** time. Set them on Vercel, then deploy.
 
 1. In [portal.li.fi](https://portal.li.fi/) create an integrator named `current` (or match `VITE_LIFI_INTEGRATOR`).
 2. Create an API key and **restrict it to the live domain** (and `localhost` if you still need local quotes).
 3. If the key in this repo was ever committed or shared, **rotate it** in the portal.
 4. Optional: set `VITE_INTEGRATOR_FEE` (e.g. `0.003`) and a fee wallet in the portal. The ticket shows this as “Current fee”.
 5. Optional: paid RPCs (`VITE_RPC_ETH`, `_BASE`, `_ARB`, `_SOL`, `_BTC`, `_TRON`) and `VITE_ANALYTICS_URL`.
-6. Deploy `npm run build` → `dist/` to **Vercel**, **Cloudflare Pages**, or **Netlify**.
-
-### Vercel (fastest)
+6. Set `VITE_APP_URL` to the production origin, no trailing slash (Open Graph tags).
 
 ```bash
-npx vercel
+npx vercel --prod
 ```
 
-Set env vars in the project, then redeploy so they are baked in. `vercel.json` already sends frame-busting headers.
-
-### Cloudflare Pages
-
-Connect the repo, build command `npm run build`, output `dist`. `public/_headers` is copied into `dist/`.
-
-### Netlify
-
-`netlify.toml` sets the build and the same headers.
+Or connect the Git repo in the Vercel dashboard. `vercel.json` already sets the Vite build, SPA fallback, cache and frame-busting headers. `.npmrc` pins `legacy-peer-deps` so the wallet stack installs cleanly. Node 20+.
 
 After deploy, confirm:
 
+- [ ] First visit shows the Why Current popup; Continue stays disabled until terms are accepted
+- [ ] Terms blanket is visible under the app
 - [ ] Quotes return on the live domain (key allowlist matches)
 - [ ] Connect + a same-chain swap signs
+- [ ] A Tron pair surfaces the gas station
 - [ ] A cross-chain route shows Resume if you refresh mid-bridge
 - [ ] Risks / Terms / Privacy open from the footer
 - [ ] Activity stores a receipt after a completed transfer
+- [ ] Coming-soon copy is not presented as a live feature
+
+### Cloudflare Pages / Netlify
+
+Connect the repo, build command `npm run build`, output `dist`. `public/_headers` and `netlify.toml` send the same security headers.
 
 ## Scripts
 
-| Command           | Description                |
-|-------------------|----------------------------|
-| `npm run dev`     | Local dev server           |
-| `npm run build`   | Production build           |
+| Command           | Description                  |
+|-------------------|------------------------------|
+| `npm run dev`     | Local dev server             |
+| `npm run build`   | Production build             |
 | `npm run preview` | Preview the production build |
-| `npm run lint`    | Lint                       |
+| `npm run lint`    | Lint                         |
 
 ## What this build does not do
 
 - It does not custody funds or recover a bad recipient.
+- It does not convert to fiat or pay out to a bank account.
 - It does not persist an in-flight SDK loop across devices — only this browser, so you can Resume after a refresh.
 - The LI.FI API key is public in the client. Domain restriction in the portal is the access control.

@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react'
 import { ReceiptSheet } from './components/Activity'
 import { AssetPicker } from './components/AssetPicker'
 import { Flow } from './components/Flow'
@@ -7,28 +8,46 @@ import { LegalPage } from './components/LegalPage'
 import { RateConfirm } from './components/RateConfirm'
 import { PriceTicker, RouteMap } from './components/RouteMap'
 import { Ticket } from './components/Ticket'
+import { WhyCurrent } from './components/WhyCurrent'
 import { useLegalPage } from './hooks/useLegalPage'
 import { useTransfer } from './hooks/useTransfer'
 import { useExecution } from './state/execution'
 
 const COPYRIGHT_YEAR = new Date().getFullYear()
+const WHY_ACCEPTED_KEY = 'current.why.accepted.v1'
+
+function readWhyAccepted() {
+  try {
+    return localStorage.getItem(WHY_ACCEPTED_KEY) === '1'
+  } catch {
+    return false
+  }
+}
 
 function Footer() {
   return (
-    <footer className="footer">
-      <span>
-        Non-custodial. Routes by{' '}
-        <a href="https://li.fi" target="_blank" rel="noreferrer">
-          LI.FI
-        </a>
-        .
-      </span>
-      <span className="footer-legal">
-        © {COPYRIGHT_YEAR} Current · <a href="#/risks">Risks</a> · <a href="#/terms">Terms</a> ·{' '}
-        <a href="#/privacy">Privacy</a>
-      </span>
-      <span>Always verify the recipient before signing.</span>
-    </footer>
+    <>
+      <p className="terms-blanket">
+        Terms and conditions apply to all quotes, swaps, bridges and Tron gas. Fiat-to-bank and extra
+        markets are coming soon and are <em>not live</em>. By using Current you accept the{' '}
+        <a href="#/terms">Terms</a>, <a href="#/risks">Risks</a> and <a href="#/privacy">Privacy</a>{' '}
+        policy.
+      </p>
+      <footer className="footer">
+        <span>
+          Non-custodial. Routes by{' '}
+          <a href="https://li.fi" target="_blank" rel="noreferrer">
+            LI.FI
+          </a>
+          .
+        </span>
+        <span className="footer-legal">
+          © {COPYRIGHT_YEAR} Current · <a href="#/risks">Risks</a> · <a href="#/terms">Terms</a> ·{' '}
+          <a href="#/privacy">Privacy</a>
+        </span>
+        <span>Always verify the recipient before signing.</span>
+      </footer>
+    </>
   )
 }
 
@@ -36,6 +55,14 @@ export default function App() {
   const transfer = useTransfer()
   const execStatus = useExecution((s) => s.status)
   const legal = useLegalPage()
+  const [whyAccepted, setWhyAccepted] = useState(readWhyAccepted)
+  const [whyOpen, setWhyOpen] = useState(() => !readWhyAccepted())
+  const reopenWhy = useCallback(() => setWhyOpen(true), [])
+  const closeWhy = useCallback(() => setWhyOpen(false), [])
+  const acceptWhy = useCallback(() => {
+    setWhyAccepted(true)
+    setWhyOpen(false)
+  }, [])
   const executing = execStatus !== 'idle'
   const crossChain =
     transfer.from && transfer.to && transfer.from.chainId !== transfer.to.chainId
@@ -78,7 +105,7 @@ export default function App() {
               )}
 
               <div className={routesReady ? 'composer' : 'landing-stack panel-enter'}>
-                {!routesReady && <LandingBanner />}
+                {!routesReady && <LandingBanner onWhy={reopenWhy} />}
                 <section className="deck" aria-label="Swap and bridge composer">
                   <div className="deck-head">
                     <div className="deck-tabs" aria-hidden>
@@ -100,6 +127,9 @@ export default function App() {
         </>
       )}
       <Footer />
+      {!legal && whyOpen && (
+        <WhyCurrent acceptedOnce={whyAccepted} onAccepted={acceptWhy} onClose={closeWhy} />
+      )}
       <AssetPicker />
       <ReceiptSheet />
       <RateConfirm />

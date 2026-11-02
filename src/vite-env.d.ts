@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
+  readonly VITE_APP_URL?: string
   readonly VITE_LIFI_API_KEY?: string
   readonly VITE_LIFI_INTEGRATOR?: string
   readonly VITE_INTEGRATOR_FEE?: string
