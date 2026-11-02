@@ -1130,8 +1130,8 @@ noscript {
 }
 @keyframes ticker-move { to { transform: translateX(-100%); } }
 
-/* Tablets and compact laptops: two columns, one screen, no page scroll. */
-@media (min-width: 680px) {
+/* Tablets and compact laptops only — does not leak overflow/height locks onto 1100px+ desktop. */
+@media (min-width: 680px) and (max-width: 1099px) {
   :root {
     --gutter: 12px;
     --shell-pad: 12px;
@@ -1187,6 +1187,20 @@ noscript {
     align-items: stretch;
   }
 
+  .layout.is-landing {
+    grid-template-columns: minmax(0, min(520px, 100%));
+    justify-content: center;
+    align-content: stretch;
+  }
+
+  .layout.is-ready {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr);
+  }
+
+  .showcase {
+    display: none;
+  }
+
   .landing-stack,
   .composer {
     min-width: 0;
@@ -1201,6 +1215,7 @@ noscript {
     min-height: 0;
     height: auto;
     border-radius: 0 0 20px 20px;
+    overflow: auto;
   }
 
   .composer .deck {
@@ -1229,22 +1244,6 @@ noscript {
     min-height: 0;
     font-size: 12.5px;
     gap: 8px 16px;
-  }
-}
-
-@media (min-width: 680px) and (max-width: 1099px) {
-  .layout.is-landing {
-    grid-template-columns: minmax(0, min(520px, 100%));
-    justify-content: center;
-    align-content: stretch;
-  }
-
-  .layout.is-ready {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr);
-  }
-
-  .showcase {
-    display: none;
   }
 }
 
