@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ReceiptSheet } from './components/Activity'
 import { AssetPicker } from './components/AssetPicker'
 import { Flow } from './components/Flow'
@@ -56,7 +56,7 @@ export default function App() {
   const execStatus = useExecution((s) => s.status)
   const legal = useLegalPage()
   const [whyAccepted, setWhyAccepted] = useState(readWhyAccepted)
-  const [whyOpen, setWhyOpen] = useState(() => !readWhyAccepted())
+  const [whyOpen, setWhyOpen] = useState(true)
   const reopenWhy = useCallback(() => setWhyOpen(true), [])
   const closeWhy = useCallback(() => setWhyOpen(false), [])
   const acceptWhy = useCallback(() => {
@@ -73,6 +73,13 @@ export default function App() {
     Boolean(transfer.selected) ||
     transfer.routes.length > 0 ||
     (tronInvolved && Boolean(transfer.amountRaw))
+  const onLanding = !legal && !routesReady
+  const wasOnLanding = useRef(onLanding)
+
+  useEffect(() => {
+    if (onLanding && !wasOnLanding.current) setWhyOpen(true)
+    wasOnLanding.current = onLanding
+  }, [onLanding])
 
   return (
     <>
@@ -127,7 +134,7 @@ export default function App() {
         </>
       )}
       <Footer />
-      {!legal && whyOpen && (
+      {onLanding && whyOpen && (
         <WhyCurrent acceptedOnce={whyAccepted} onAccepted={acceptWhy} onClose={closeWhy} />
       )}
       <AssetPicker />
