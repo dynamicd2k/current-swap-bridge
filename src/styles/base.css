@@ -705,15 +705,16 @@ noscript {
   align-items: start;
 }
 
-/* Landing: banner + composer, centered. */
+/* Landing: banner + composer, centered. Mobile-first so sub-360px windows never overflow. */
 .layout.is-landing {
-  grid-template-columns: minmax(360px, 520px);
+  grid-template-columns: minmax(0, min(520px, 100%));
   justify-content: center;
+  align-content: start;
   width: 100%;
 }
 
 .layout.is-ready {
-  grid-template-columns: minmax(0, 1.05fr) minmax(400px, 480px);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .composer {
@@ -1128,13 +1129,14 @@ noscript {
 }
 @keyframes ticker-move { to { transform: translateX(-100%); } }
 
-@media (max-width: 1099px) {
-  .layout.is-landing {
-    grid-template-columns: minmax(0, min(520px, 100%));
-    justify-content: center;
+/* Squeezed desktop (MetaMask sidebar): two columns, still allowed to scroll so nothing is clipped. */
+@media (min-width: 900px) and (max-width: 1099px) {
+  :root {
+    --gutter: 12px;
+    --shell-pad: 12px;
+    --text-inset: 12px;
   }
 
-  /* Squeezed widths (MetaMask sidebar): keep composer + itinerary, drop the marketing column. */
   .layout.is-ready {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr);
   }
@@ -1142,111 +1144,18 @@ noscript {
   .showcase {
     display: none;
   }
-}
-
-/* Compact windows (MetaMask sidebar, split view, short laptops): one screen, no page scroll. */
-@media (min-width: 680px) {
-  :root {
-    --gutter: 12px;
-    --shell-pad: 12px;
-    --text-inset: 12px;
-  }
-
-  html,
-  body {
-    height: 100%;
-    max-width: 100%;
-    overflow: hidden;
-  }
-
-  #root {
-    height: 100dvh;
-    min-height: 0;
-    overflow: hidden;
-  }
 
   .header {
     padding: 8px var(--gutter);
-    flex: none;
-  }
-
-  .brand-mark {
-    width: 24px;
-    height: 24px;
-  }
-
-  .brand-name {
-    font-size: 20px;
-  }
-
-  .connect-trigger,
-  .activity-trigger {
-    height: 34px;
   }
 
   .stage {
-    max-width: none;
-    min-height: 0;
-    padding: 6px var(--gutter) 4px;
-    display: flex;
-    flex: 1;
-  }
-
-  .layout {
-    flex: 1;
-    min-width: 0;
-    min-height: 0;
-    height: 100%;
-    gap: 8px;
-    align-items: stretch;
-  }
-
-  .layout.is-landing {
-    align-content: stretch;
-  }
-
-  .landing-stack,
-  .composer {
-    min-width: 0;
-    min-height: 0;
-    height: 100%;
-    overflow: hidden;
-  }
-
-  .landing-stack .deck,
-  .composer .deck {
-    flex: 1;
-    min-height: 0;
-    height: auto;
-    border-radius: 0 0 20px 20px;
-  }
-
-  .composer .deck {
-    border-radius: 20px;
+    padding: 8px var(--gutter) 24px;
   }
 
   .ticker {
     height: 34px;
     margin: 0 var(--gutter);
-    flex: none;
-  }
-
-  .ticker-item {
-    padding: 0 12px;
-    font-size: 13px;
-  }
-
-  .ticker-label {
-    padding: 0 12px;
-    font-size: 11px;
-  }
-
-  .footer {
-    flex: none;
-    padding: 6px var(--gutter);
-    min-height: 0;
-    font-size: 12.5px;
-    gap: 8px 16px;
   }
 }
 
@@ -1470,8 +1379,8 @@ noscript {
   }
 }
 
-/* Extra-tight: MetaMask open, short displays, or squeezed width. */
-@media (min-width: 680px) and (max-height: 860px), (min-width: 680px) and (max-width: 1099px) {
+/* Short desktop or squeezed desktop width: tighten the banner, keep content readable. */
+@media (min-width: 1100px) and (max-height: 860px), (min-width: 900px) and (max-width: 1099px) {
   .landing-banner {
     padding: 10px 14px 8px;
     border-radius: 18px 18px 0 0;
@@ -1511,7 +1420,7 @@ noscript {
   }
 }
 
-@media (min-width: 680px) and (max-height: 760px) {
+@media (min-width: 1100px) and (max-height: 760px) {
   .ticker {
     display: none;
   }
@@ -1522,25 +1431,6 @@ noscript {
 
   .header {
     padding: 6px var(--gutter);
-  }
-}
-
-@media (min-width: 680px) and (max-width: 860px) {
-  .layout.is-ready {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1.2fr) minmax(220px, 0.9fr);
-  }
-
-  .deck-note {
-    display: none;
-  }
-
-  .activity-trigger .pill-value {
-    display: none;
-  }
-
-  .connect-trigger {
-    min-width: 0;
   }
 }
 

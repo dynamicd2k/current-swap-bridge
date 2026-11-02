@@ -835,7 +835,7 @@
   }
 }
 
-@media (min-width: 680px) {
+@media (min-width: 1100px) {
   .ticket {
     position: relative;
     top: auto;
