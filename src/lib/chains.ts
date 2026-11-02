@@ -53,7 +53,9 @@ export function chainName(chainId: number): string {
 
 export const NATIVE_EVM = '0x0000000000000000000000000000000000000000'
 export const NATIVE_SOL = '11111111111111111111111111111111'
-const TRX_NATIVE = 'T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb'
+export const TRX_NATIVE = 'T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb'
+/** Canonical USDT (TRC-20). Used as the default Tron gas-station source. */
+export const USDT_TRON = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t'
 
 export function familyOf(chainId: number): Family {
   if (chainId === ChainId.SOL) return 'SVM'

@@ -656,10 +656,152 @@
 
 .btn-cta.kind-insufficient:disabled,
 .btn-cta.kind-error:disabled,
-.btn-cta.kind-noroute:disabled {
+.btn-cta.kind-noroute:disabled,
+.btn-cta.kind-gas:disabled {
   border-color: rgba(255, 171, 0, 0.35);
   background: rgba(255, 171, 0, 0.12);
   color: #ffd166;
+}
+
+.gas-station {
+  flex: none;
+  margin-top: 10px;
+  padding: 10px 12px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 196, 84, 0.28);
+  background: linear-gradient(180deg, rgba(185, 106, 0, 0.22), rgba(185, 106, 0, 0.1));
+}
+
+.gas-station.is-ok {
+  border-color: rgba(183, 166, 255, 0.22);
+  background: linear-gradient(180deg, rgba(91, 61, 245, 0.2), rgba(91, 61, 245, 0.08));
+}
+
+.gas-station.is-blocked {
+  border-color: rgba(255, 140, 128, 0.4);
+  background: linear-gradient(180deg, rgba(217, 45, 32, 0.22), rgba(217, 45, 32, 0.1));
+}
+
+.gas-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gas-head .eyebrow {
+  margin: 0;
+}
+
+.gas-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.gas-copy {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.gas-copy.is-quiet {
+  color: var(--text-dim);
+}
+
+.gas-meters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.gas-meters div {
+  min-width: 0;
+  padding: 7px 8px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.gas-meters dt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.gas-meters dd {
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  color: var(--text);
+}
+
+.gas-meters small {
+  color: var(--text-faint);
+}
+
+.gas-refuel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--text-dim);
+}
+
+.gas-refuel input {
+  accent-color: var(--accent);
+}
+
+.gas-actions {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.gas-btn {
+  width: 100%;
+  height: 40px;
+  font-size: 13.5px;
+  border-radius: 11px;
+}
+
+.gas-connect {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.gas-status {
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
+.gas-status.is-ok {
+  color: #7be495;
+}
+
+.gas-status.is-warn {
+  color: #ffe2a8;
+}
+
+.gas-fine {
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-faint);
 }
 
 .exec-actions {
@@ -779,6 +921,26 @@
     flex: none;
     padding-top: 9px;
     background: linear-gradient(to top, #171126 78%, transparent);
+  }
+
+  .gas-station {
+    margin-top: 8px;
+    padding: 8px 10px 9px;
+  }
+
+  .gas-copy {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+
+  .gas-meters {
+    margin-top: 8px;
+    gap: 6px;
+  }
+
+  .gas-btn {
+    height: 36px;
+    font-size: 13px;
   }
 
   .btn-cta {

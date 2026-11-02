@@ -19,6 +19,6 @@ export const env = {
     arb: read(import.meta.env.VITE_RPC_ARB),
     sol: read(import.meta.env.VITE_RPC_SOL),
     btc: read(import.meta.env.VITE_RPC_BTC),
-    tron: read(import.meta.env.VITE_RPC_TRON),
+    tron: read(import.meta.env.VITE_RPC_TRON) ?? 'https://api.trongrid.io',
   },
 } as const

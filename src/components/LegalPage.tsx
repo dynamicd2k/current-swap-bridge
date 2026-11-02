@@ -41,7 +41,7 @@ const PAGES: Record<LegalSlug, { title: string; kicker: string; body: { heading:
       },
       {
         heading: 'Fees',
-        text: 'Network gas, protocol and bridge fees are charged by the venues on the route. Current may take an integrator fee, shown as “Current fee” on the ticket before you sign. That fee is collected through LI.FI when it is configured.',
+        text: 'Network gas, protocol and bridge fees are charged by the venues on the route. Current may take an integrator fee, shown as “Current fee” on the ticket before you sign. That fee is collected through LI.FI when it is configured. Tron Energy rental is paid from your wallet to TronSave. Current never holds TRX or delegates Energy.',
       },
       {
         heading: 'No warranty',
@@ -63,7 +63,7 @@ const PAGES: Record<LegalSlug, { title: string; kicker: string; body: { heading:
       },
       {
         heading: 'What LI.FI and RPCs see',
-        text: 'When you request a quote or sign, your wallet addresses, token pair, amount and recipient are sent to LI.FI and to the RPC endpoints used to read balances and submit transactions. Those services have their own privacy policies.',
+        text: 'When you request a quote or sign, your wallet addresses, token pair, amount and recipient are sent to LI.FI and to the RPC endpoints used to read balances and submit transactions. The Tron gas station also reads Energy, Bandwidth and TRX from TronGrid (or your VITE_RPC_TRON) and, if you rent Energy, sends the receiving address and a signed TRX payment to TronSave. Those services have their own privacy policies.',
       },
       {
         heading: 'Analytics',

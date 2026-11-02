@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import {
   FAMILY_LABEL,
   familyOf,
+  isNativeToken,
   isValidAddress,
   type Family,
 } from '../lib/chains'
@@ -12,10 +13,12 @@ import { env } from '../lib/env'
 import { parseAmount } from '../lib/format'
 import { routeKey, routeMetrics } from '../lib/routes'
 import { sdk } from '../lib/sdk'
+import { assessTronGas, energyForTransfer } from '../lib/tronGas'
 import { useExecution } from '../state/execution'
 import { useSwap } from '../state/swap'
 import { useDebounced } from './useDebounced'
 import { tokenKey, useTokenBalances } from './useTokens'
+import { destRefuelAmount, useTronResources } from './useTronGasStation'
 import { useWallets } from './useWallets'
 
 export type CtaKind =
@@ -26,6 +29,7 @@ export type CtaKind =
   | 'noroute'
   | 'connect'
   | 'insufficient'
+  | 'gas'
   | 'recipient'
   | 'refreshing'
   | 'ready'
@@ -46,7 +50,7 @@ const sameAddress = (family: Family | undefined, a?: string, b?: string) => {
 
 /** Everything the UI needs about the transfer being composed: quotes, wallets, validation, and the next action. */
 export function useTransfer() {
-  const { from, to, amount, customRecipient, slippage, sort, selectedKey } = useSwap()
+  const { from, to, amount, customRecipient, slippage, sort, selectedKey, tronRefuel } = useSwap()
   const setSelectedKey = useSwap((s) => s.setSelectedKey)
   const execStatus = useExecution((s) => s.status)
   const wallets = useWallets()
@@ -65,10 +69,13 @@ export function useTransfer() {
   const debouncedAmountKey = useDebounced(amountKey, 450)
   const pending = amountKey !== debouncedAmountKey
 
+  const destGas =
+    tronRefuel && toFamily === 'TVM' && fromFamily !== 'TVM' ? destRefuelAmount(from) : undefined
+
   const lastQuote = useRef<string | undefined>(undefined)
   useEffect(() => {
     if (!from || !to || !debouncedAmountKey) return
-    const key = `${from.chainId}:${from.address}:${to.chainId}:${to.address}:${debouncedAmountKey}:${slippage}`
+    const key = `${from.chainId}:${from.address}:${to.chainId}:${to.address}:${debouncedAmountKey}:${slippage}:${destGas ?? ''}`
     if (lastQuote.current === key) return
     lastQuote.current = key
     track('quote_requested', {
@@ -77,7 +84,7 @@ export function useTransfer() {
       fromChain: from.chainId,
       toChain: to.chainId,
     })
-  }, [from, to, debouncedAmountKey, slippage])
+  }, [from, to, debouncedAmountKey, slippage, destGas])
 
   const query = useQuery({
     queryKey: [
@@ -90,6 +97,7 @@ export function useTransfer() {
       sender,
       recipientValid ? recipient : undefined,
       slippage,
+      destGas,
     ],
     // Require the live amount so clearing the field stops quoting immediately.
     enabled: !!from && !!to && !!amountRaw && !!debouncedAmountKey,
@@ -108,6 +116,7 @@ export function useTransfer() {
           toChainId: to!.chainId,
           toTokenAddress: to!.address,
           toAddress: recipientValid ? recipient : undefined,
+          ...(destGas ? { fromAmountForGas: destGas } : {}),
           options: {
             slippage,
             order: 'RECOMMENDED',
@@ -155,6 +164,13 @@ export function useTransfer() {
   const insufficient =
     balanceKnown && balance !== undefined && amountRaw !== undefined && amountRaw > balance
 
+  const tronResources = useTronResources(fromFamily === 'TVM' ? sender : undefined)
+  const senderNeedsGas = useMemo(() => {
+    if (fromFamily !== 'TVM' || !from || isNativeToken(from) || !tronResources.data) return false
+    const newRecipient = Boolean(recipient && sender && recipient !== sender)
+    return assessTronGas(tronResources.data, energyForTransfer(newRecipient)).blocked
+  }, [fromFamily, from, tronResources.data, recipient, sender])
+
   const stale =
     !!selected &&
     (!sameAddress(fromFamily, selected.fromAddress, sender) ||
@@ -179,6 +195,7 @@ export function useTransfer() {
       return { kind: 'loading', label: 'Checking balance…' }
     }
     if (insufficient) return { kind: 'insufficient', label: `Insufficient ${from.symbol}` }
+    if (senderNeedsGas) return { kind: 'gas', label: 'Need Energy or TRX first' }
     if (!recipientValid && toFamily) {
       return {
         kind: 'recipient',
@@ -205,6 +222,7 @@ export function useTransfer() {
     fromFamily,
     balances.isLoading,
     insufficient,
+    senderNeedsGas,
     recipientValid,
     toFamily,
     walletRecipient,

@@ -6,7 +6,9 @@ import { describeJourney, routeEdges, routeKey, routeMetrics, stepLabel } from '
 import { useExecution } from '../state/execution'
 import { useSwap } from '../state/swap'
 import { useUi } from '../state/ui'
+import { GasStation } from './GasStation'
 import { RoutePath } from './RoutePath'
+import { isTronGasError } from '../lib/tronGas'
 
 type Transfer = ReturnType<typeof useTransfer>
 
@@ -230,12 +232,12 @@ function Execution() {
         </p>
       )}
       {error && (
-        <p className="callout is-danger" role="alert">
+        <p className={`callout ${isTronGasError(error) ? 'is-warn' : 'is-danger'}`} role="alert">
           <span className="callout-mark" aria-hidden>
             !
           </span>
           <span>
-            <strong>Transfer interrupted.</strong> {error}
+            <strong>{isTronGasError(error) ? 'Need Energy or TRX.' : 'Transfer interrupted.'}</strong> {error}
           </span>
         </p>
       )}
@@ -268,6 +270,7 @@ function Execution() {
 export function Ticket({ transfer }: { transfer: Transfer }) {
   const status = useExecution((s) => s.status)
   const start = useExecution((s) => s.start)
+  const error = useExecution((s) => s.error)
   const openWalletMenu = useUi((s) => s.openWalletMenu)
   const { selected, cta } = transfer
 
@@ -289,7 +292,10 @@ export function Ticket({ transfer }: { transfer: Transfer }) {
       <div className="ticket-glow" aria-hidden />
       <div className="ticket-notch" aria-hidden />
       {status !== 'idle' ? (
-        <Execution />
+        <>
+          <Execution />
+          {(status === 'failed' || isTronGasError(error)) && <GasStation transfer={transfer} />}
+        </>
       ) : (
         <>
           <header className="ticket-head">
@@ -303,9 +309,10 @@ export function Ticket({ transfer }: { transfer: Transfer }) {
               Your route, fees and timing will be laid out here before you sign anything.
             </p>
           )}
+          <GasStation transfer={transfer} />
           <div className="cta-dock">
             {selected && <SlippageControl />}
-            {(cta.kind === 'insufficient' || cta.kind === 'error' || cta.kind === 'noroute') && (
+            {(cta.kind === 'insufficient' || cta.kind === 'error' || cta.kind === 'noroute' || cta.kind === 'gas') && (
               <p
                 className={`callout ${cta.kind === 'insufficient' || cta.kind === 'error' ? 'is-danger' : 'is-warn'}`}
                 role="alert"
@@ -317,9 +324,11 @@ export function Ticket({ transfer }: { transfer: Transfer }) {
                   <strong>
                     {cta.kind === 'insufficient'
                       ? 'Not enough balance.'
-                      : cta.kind === 'error'
-                        ? 'Something went wrong.'
-                        : 'No route available.'}
+                      : cta.kind === 'gas'
+                        ? 'Need Energy or TRX.'
+                        : cta.kind === 'error'
+                          ? 'Something went wrong.'
+                          : 'No route available.'}
                   </strong>{' '}
                   {cta.label}
                 </span>

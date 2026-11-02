@@ -12,6 +12,7 @@ import { track } from '../lib/analytics'
 import { toNumber, fmtAmount } from '../lib/format'
 import { queryClient } from '../lib/queryClient'
 import { sdk } from '../lib/sdk'
+import { isTronGasError } from '../lib/tronGas'
 import { useActivity } from './activity'
 
 export type ExecStatus = 'idle' | 'running' | 'done' | 'failed'
@@ -38,6 +39,9 @@ export function friendlyError(error: unknown): string {
   const message =
     error instanceof Error ? error.message : typeof error === 'string' ? error : 'Something went wrong'
   if (/reject|denied|cancel/i.test(message)) return 'You rejected the request in your wallet.'
+  if (isTronGasError(message)) {
+    return 'This Tron wallet needs Energy or TRX before you can send. Use the gas station on this ticket to top up or rent Energy.'
+  }
   if (/insufficient/i.test(message)) return 'Insufficient balance to cover the amount and network fees.'
   return message.length > 220 ? `${message.slice(0, 220)}…` : message
 }
@@ -78,6 +82,7 @@ export const useExecution = create<ExecutionState>()(
           to: result.toToken.symbol,
         })
         void queryClient.invalidateQueries({ queryKey: ['balances'] })
+        void queryClient.invalidateQueries({ queryKey: ['tron-resources'] })
       }
 
       return {
