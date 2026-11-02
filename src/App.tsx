@@ -56,7 +56,7 @@ export default function App() {
   const execStatus = useExecution((s) => s.status)
   const legal = useLegalPage()
   const [whyAccepted, setWhyAccepted] = useState(readWhyAccepted)
-  const [whyOpen, setWhyOpen] = useState(true)
+  const [whyOpen, setWhyOpen] = useState(() => !readWhyAccepted())
   const reopenWhy = useCallback(() => setWhyOpen(true), [])
   const closeWhy = useCallback(() => setWhyOpen(false), [])
   const acceptWhy = useCallback(() => {

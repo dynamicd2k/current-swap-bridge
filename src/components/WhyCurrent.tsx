@@ -90,13 +90,20 @@ export function WhyCurrent({
   }
 
   return (
-    <div className="why-backdrop" role="presentation">
+    <div
+      className="why-backdrop"
+      role="presentation"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) dismiss()
+      }}
+    >
       <div
         className={`why-dialog${paused ? ' is-paused' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="why-title"
         aria-describedby="why-lede"
+        onClick={(event) => event.stopPropagation()}
         onPointerEnter={pause}
         onPointerLeave={resume}
         onPointerCancel={resume}
