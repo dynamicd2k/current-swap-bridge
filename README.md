@@ -12,8 +12,6 @@ Wallets: EVM via wagmi, Solana via Phantom/Solflare, Bitcoin via bigmi, Tron via
 
 Terms and conditions apply to every quote, swap, bridge and Tron gas action. See `#/terms`, `#/risks` and `#/privacy`.
 
-Y Combinator application notes: [YC.md](./YC.md).
-
 ## Quick start
 
 ```bash
@@ -42,13 +40,26 @@ npx vercel --prod
 
 Or connect the Git repo in the Vercel dashboard. `vercel.json` already sets the Vite build, SPA fallback, cache and frame-busting headers. `.npmrc` pins `legacy-peer-deps` so the wallet stack installs cleanly. Node 20+.
 
+### Vercel env (Project → Settings → Environment Variables)
+
+| Variable | Required | Notes |
+|----------|----------|--------|
+| `VITE_LIFI_API_KEY` | Yes | Restrict to your Vercel domain in portal.li.fi |
+| `VITE_LIFI_INTEGRATOR` | Yes | Default `current` |
+| `VITE_APP_URL` | Yes for OG | `https://your-app.vercel.app` — no trailing slash |
+| `VITE_INTEGRATOR_FEE` | No | e.g. `0.003` |
+| `VITE_RPC_*` / `VITE_ANALYTICS_URL` | No | Optional |
+
+Redeploy after changing env — Vite bakes these at build time.
+
 After deploy, confirm:
 
-- [ ] First visit shows the Why Current popup; Continue stays disabled until terms are accepted
-- [ ] Terms blanket mentions USD / AED / INR cash-out as not live
+- [ ] Landing opens the Why Current banner by default
+- [ ] Terms strip reads **Terms and Conditions Apply** / **USD / AED / INR cash-out coming soon**
 - [ ] Quotes return on the live domain (key allowlist matches)
 - [ ] Connect + a same-chain swap signs
 - [ ] A Tron pair surfaces the gas station
+- [ ] Route list scrolls when many quotes are returned
 - [ ] A cross-chain route shows Resume if you refresh mid-bridge
 - [ ] Risks / Terms / Privacy open from the footer
 - [ ] Activity stores a receipt after a completed transfer

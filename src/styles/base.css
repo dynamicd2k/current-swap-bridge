@@ -1404,10 +1404,6 @@ noscript {
     align-content: stretch;
   }
 
-  .landing-banner {
-    border-radius: 22px 22px 0 0;
-  }
-
   .landing-stack {
     display: flex;
     flex-direction: column;
@@ -1419,6 +1415,7 @@ noscript {
   .landing-banner {
     flex: none;
     padding: 14px var(--shell-pad) 10px;
+    border-radius: 22px 22px 0 0;
   }
 
   .landing-banner h1 {
@@ -1709,20 +1706,9 @@ noscript {
   text-align: center;
 }
 
-.terms-blanket em {
-  font-style: normal;
+.terms-blanket strong {
   font-weight: 700;
-  color: var(--text-dim);
-}
-
-.terms-blanket a {
-  color: var(--text-dim);
-  font-weight: 700;
-  text-underline-offset: 2px;
-}
-
-.terms-blanket a:hover {
-  color: var(--accent);
+  color: var(--text);
 }
 
 .footer {

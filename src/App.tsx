@@ -28,8 +28,7 @@ function Footer() {
   return (
     <>
       <p className="terms-blanket">
-        Terms apply. USD / AED / INR cash-out coming soon — <em>not live</em>.{' '}
-        <a href="#/terms">Terms</a> · <a href="#/risks">Risks</a> · <a href="#/privacy">Privacy</a>
+        <strong>Terms and Conditions Apply.</strong> <strong>USD / AED / INR cash-out coming soon</strong>
       </p>
       <footer className="footer">
         <span>
