@@ -1,0 +1,54 @@
+:root {
+  color-scheme: light;
+
+  --bg: #f3efe6;
+  --bg-raise: #fffdf8;
+  --surface: #ffffff;
+  --surface-2: #f7f3ec;
+  --surface-3: #ede7da;
+  --line: #e3dccb;
+  --line-strong: #cfc5ae;
+
+  --text: #16122a;
+  --text-dim: #4a4460;
+  --text-faint: #6f687e;
+
+  --accent: #5b3df5;
+  --accent-2: #c13df5;
+  --accent-3: #ff6b4a;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(91, 61, 245, 0.09);
+  --accent-line: rgba(91, 61, 245, 0.35);
+  --grad: linear-gradient(120deg, #5b3df5, #c13df5 55%, #ff6b4a);
+
+  --warn: #9a5a00;
+  --danger: #c6281c;
+  --good: #087443;
+
+  /* Sora for headlines; Source Sans 3 for UI body — both optimized for screen reading. */
+  --font-display: 'Sora', 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Source Sans 3', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --text-xs: 12.5px;
+  --text-sm: 13.5px;
+  --text-md: 15.5px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --leading: 1.5;
+
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 28px;
+
+  /* One page gutter, one card padding, one inner text inset. */
+  --gutter: clamp(16px, 4vw, 36px);
+  --shell-pad: 18px;
+  --text-inset: 16px;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-pop: 0 24px 60px -18px rgba(27, 21, 48, 0.35), 0 0 0 1px var(--line);
+  --shadow-deck: 0 24px 56px -28px rgba(91, 61, 245, 0.38), 0 14px 32px -22px rgba(27, 21, 48, 0.28);
+  --shadow-card: 0 16px 36px -24px rgba(27, 21, 48, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-soft: 0 10px 24px -16px rgba(27, 21, 48, 0.28);
+}
