@@ -52,6 +52,8 @@ Or connect the Git repo in the Vercel dashboard. `vercel.json` already sets the 
 
 Redeploy after changing env — Vite bakes these at build time.
 
+**MetaMask “Continue at your own risk” on `*.vercel.app`:** MetaMask’s dApp scanner often flags new Vercel preview/production subdomains (false positive for many legitimate DeFi demos). The app no longer auto-reconnects wallets on load, so the warning should only appear when you tap Connect. Prefer a custom domain for demos; if needed, file a [blocklist removal](https://github.com/MetaMask/eth-phishing-detect/issues) after the site is stable.
+
 After deploy, confirm:
 
 - [ ] Landing opens the Why Current banner by default

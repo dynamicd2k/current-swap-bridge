@@ -8,8 +8,9 @@ import { TrustAdapter } from '@tronweb3/tronwallet-adapter-trust'
 
 /** Module-level so React re-renders never re-create (and re-listen on) adapters. */
 export const tronAdapters: Adapter[] = [
-  new MetaMaskAdapter(),
+  // TronLink first — MetaMask Tron opens the extension on connect and fights EVM reconnect.
   new TronLinkAdapter(),
+  new MetaMaskAdapter(),
   new OkxWalletAdapter(),
   new TrustAdapter(),
   new TokenPocketAdapter(),

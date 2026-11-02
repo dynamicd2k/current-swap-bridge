@@ -270,7 +270,9 @@ function Execution() {
 export function Ticket({ transfer }: { transfer: Transfer }) {
   const status = useExecution((s) => s.status)
   const start = useExecution((s) => s.start)
+  const reset = useExecution((s) => s.reset)
   const error = useExecution((s) => s.error)
+  const execRoute = useExecution((s) => s.route)
   const openWalletMenu = useUi((s) => s.openWalletMenu)
   const { selected, cta } = transfer
 
@@ -287,11 +289,29 @@ export function Ticket({ transfer }: { transfer: Transfer }) {
     cta.kind === 'connect' ||
     (cta.kind === 'recipient' && !transfer.walletRecipient && !transfer.usingCustomRecipient)
 
+  // Persisted non-idle status without a route used to render an empty dark panel.
+  const showExecution = status !== 'idle' && Boolean(execRoute)
+
   return (
-    <aside className={`ticket panel-enter ${selected ? 'is-live' : ''}`} aria-label="Transfer summary">
+    <aside className={`ticket panel-enter ${selected || showExecution ? 'is-live' : ''}`} aria-label="Transfer summary">
       <div className="ticket-glow" aria-hidden />
       <div className="ticket-notch" aria-hidden />
-      {status !== 'idle' ? (
+      {status !== 'idle' && !execRoute ? (
+        <>
+          <header className="ticket-head">
+            <p className="eyebrow">Itinerary</p>
+            <h2>Session cleared</h2>
+          </header>
+          <p className="ticket-empty">
+            A previous transfer snapshot was incomplete. Start a new quote when you are ready.
+          </p>
+          <div className="cta-dock">
+            <button type="button" className="btn-primary btn-cta" onClick={reset}>
+              New transfer
+            </button>
+          </div>
+        </>
+      ) : showExecution ? (
         <>
           <Execution />
           {(status === 'failed' || isTronGasError(error)) && <GasStation transfer={transfer} />}

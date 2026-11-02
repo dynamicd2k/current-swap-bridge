@@ -158,10 +158,24 @@ export const useExecution = create<ExecutionState>()(
         error: state.error,
       }),
       onRehydrateStorage: () => (state) => {
-        if (!state || state.status !== 'running' || !state.route) return
-        state.status = 'failed'
-        state.error = TAB_CLOSED
-        useActivity.getState().record(state.route, 'failed', TAB_CLOSED)
+        if (!state) return
+        // Orphan / completed snapshots must not leave the UI on a blank dark ticket.
+        if (!state.route) {
+          state.status = 'idle'
+          state.error = undefined
+          return
+        }
+        if (state.status === 'done') {
+          state.status = 'idle'
+          state.route = undefined
+          state.error = undefined
+          return
+        }
+        if (state.status === 'running') {
+          state.status = 'failed'
+          state.error = TAB_CLOSED
+          useActivity.getState().record(state.route, 'failed', TAB_CLOSED)
+        }
       },
     },
   ),

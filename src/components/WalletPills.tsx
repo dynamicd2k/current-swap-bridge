@@ -45,6 +45,7 @@ function FamilySection({
   }, [focused])
 
   const connect = async (id: string) => {
+    if (wallet.connecting) return
     setError(undefined)
     try {
       await wallet.connect(id)
@@ -54,7 +55,13 @@ function FamilySection({
       })
       onClose()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Connection failed')
+      const message = e instanceof Error ? e.message : 'Connection failed'
+      // User dismissed MetaMask’s phishing / connect prompt — don’t look like a hang.
+      if (/reject|denied|cancel|user/i.test(message)) {
+        setError('Connection cancelled in the wallet.')
+        return
+      }
+      setError(message)
     }
   }
 

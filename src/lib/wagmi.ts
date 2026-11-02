@@ -16,6 +16,7 @@ export const wagmiConfig = createConfig({
     // Named MetaMask entry so Connect always offers it (even before EIP-6963 discovery).
     injected({ target: 'metaMask' }),
     // Catch-all for Rabby, Rainbow, Coinbase extension, etc.
+    // Keep after metaMask so a single reconnect does not probe MetaMask twice.
     injected(),
   ],
   // EIP-6963 discovery surfaces every installed wallet by name + icon.
