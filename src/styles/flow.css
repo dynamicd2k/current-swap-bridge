@@ -1097,7 +1097,7 @@
   .chain-item { flex: none; flex-direction: column; gap: 4px; font-size: 13.5px; padding: 8px 10px; }
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 680px) {
   .deck {
     min-height: 0;
     height: 100%;
@@ -1394,7 +1394,7 @@
   }
 }
 
-@media (min-width: 1100px) and (max-height: 860px) {
+@media (min-width: 680px) and (max-height: 860px), (min-width: 680px) and (max-width: 1099px) {
   .deck {
     padding: 0 var(--shell-pad) 10px;
     overflow: hidden;
