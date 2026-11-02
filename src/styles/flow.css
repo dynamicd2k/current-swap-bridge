@@ -1004,18 +1004,15 @@
 }
 
 .fiat-soon {
-  margin: 0 12px 8px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: #fff8e8;
-  border: 1px dashed #e6c56a;
-}
-
-.fiat-soon-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  margin: 0 12px 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #fff8e8;
+  border: 1px solid #e6c56a;
 }
 
 .fiat-soon-tag {
@@ -1033,50 +1030,16 @@
   text-transform: uppercase;
 }
 
-.fiat-soon-head strong {
-  font-size: 14px;
-  font-weight: 700;
+.fiat-soon-copy {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 650;
   color: var(--text);
 }
 
-.fiat-soon > p {
-  margin: 6px 0 0;
-  color: var(--text-dim);
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.fiat-soon ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.fiat-soon-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong);
-  background: rgba(255, 255, 255, 0.85);
-  color: var(--text-dim);
-  cursor: not-allowed;
-  opacity: 0.85;
-}
-
-.fiat-soon-chip span {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--accent);
-}
-
-.fiat-soon-chip small {
+.fiat-soon-note {
+  color: var(--text-faint);
   font-size: 12px;
   font-weight: 600;
 }
@@ -1336,12 +1299,26 @@
     flex: 1 1 auto;
     min-height: 72px;
     max-height: 340px;
-    overflow: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     grid-auto-rows: 1fr;
     align-content: stretch;
     gap: 5px;
     padding: 2px 2px 8px 0;
     scrollbar-width: thin;
+    scrollbar-gutter: stable;
+  }
+
+  .route-list::-webkit-scrollbar,
+  .route-skeletons::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .route-list::-webkit-scrollbar-thumb,
+  .route-skeletons::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(91, 61, 245, 0.35);
   }
 
   /* Several quotes share the panel. One quote stays a compact card. */
@@ -1494,10 +1471,18 @@
     padding: 0 0 2px;
   }
 
+  /* Let the route panel shrink inside the locked deck so .route-list can scroll. */
+  .flow {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
   .flow .station:last-of-type,
   .flow .station:last-of-type .station-body {
     flex: 1 1 auto;
     min-height: 0;
+    overflow: hidden;
   }
 
   .route-list,
@@ -1505,5 +1490,21 @@
     flex: 1 1 auto;
     max-height: none;
     min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+  }
+
+  .route-list::-webkit-scrollbar,
+  .route-skeletons::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .route-list::-webkit-scrollbar-thumb,
+  .route-skeletons::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(91, 61, 245, 0.35);
   }
 }

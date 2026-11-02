@@ -28,10 +28,8 @@ function Footer() {
   return (
     <>
       <p className="terms-blanket">
-        Terms and conditions apply to all quotes, swaps, bridges and Tron gas. Cash-out to USD, AED and
-        INR, and extra markets, are coming soon and are <em>not live</em>. By using Current you accept the{' '}
-        <a href="#/terms">Terms</a>, <a href="#/risks">Risks</a> and <a href="#/privacy">Privacy</a>{' '}
-        policy.
+        Terms apply. USD / AED / INR cash-out coming soon — <em>not live</em>.{' '}
+        <a href="#/terms">Terms</a> · <a href="#/risks">Risks</a> · <a href="#/privacy">Privacy</a>
       </p>
       <footer className="footer">
         <span>
@@ -56,7 +54,8 @@ export default function App() {
   const execStatus = useExecution((s) => s.status)
   const legal = useLegalPage()
   const [whyAccepted, setWhyAccepted] = useState(readWhyAccepted)
-  const [whyOpen, setWhyOpen] = useState(() => !readWhyAccepted())
+  /** Always open on landing; localStorage only skips the terms checkbox. */
+  const [whyOpen, setWhyOpen] = useState(true)
   const reopenWhy = useCallback(() => setWhyOpen(true), [])
   const closeWhy = useCallback(() => setWhyOpen(false), [])
   const acceptWhy = useCallback(() => {
@@ -103,8 +102,7 @@ export default function App() {
                 like <em>light.</em>
               </h1>
                   <p className="lede">
-                    One composer for every swap and bridge — Ethereum, Base, Arbitrum, Solana, Bitcoin and Tron, priced
-                    and compared before you sign. Cash-out to USD, AED and INR is coming soon.
+                    One composer for every swap and bridge — priced and compared before you sign.
                   </p>
 
                   <RouteMap transfer={transfer} />

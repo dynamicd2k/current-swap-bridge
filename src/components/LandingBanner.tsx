@@ -1,4 +1,4 @@
-import { FIAT_CURRENCIES, FIAT_LIST } from '../lib/fiat'
+import { FIAT_CODES, FIAT_LIST } from '../lib/fiat'
 
 const NETWORKS = ['Ethereum', 'Base', 'Arbitrum', 'Optimism', 'Polygon', 'BNB', 'Avalanche', 'Solana', 'Bitcoin', 'Tron']
 
@@ -22,8 +22,7 @@ export function LandingBanner({ onWhy }: { onWhy: () => void }) {
           like <em>light.</em>
         </h1>
         <p className="landing-lede">
-          Pick assets, enter an amount, and we’ll rank every swap and bridge before you sign. Cash-out to{' '}
-          {FIAT_LIST} is coming soon.
+          Pick assets and amount — every swap and bridge is ranked before you sign.
         </p>
       </div>
       <ul className="landing-networks" aria-label="Supported networks">
@@ -31,17 +30,15 @@ export function LandingBanner({ onWhy }: { onWhy: () => void }) {
           <li key={name}>{name}</li>
         ))}
       </ul>
-      <div className="landing-fiat" aria-label={`Fiat cash-out coming soon: ${FIAT_LIST}`}>
-        <span className="landing-fiat-label">Coming soon</span>
-        <ul className="landing-fiat-list">
-          {FIAT_CURRENCIES.map((fiat) => (
-            <li key={fiat.code} title={`${fiat.name} · ${fiat.region}`}>
-              <span className="landing-fiat-code">{fiat.code}</span>
-              <span className="landing-fiat-name">{fiat.name}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <p className="landing-fiat" aria-label={`Cash-out to ${FIAT_LIST} coming soon`}>
+        <span className="landing-fiat-label">Soon</span>
+        {FIAT_CODES.map((code) => (
+          <span key={code} className="landing-fiat-code">
+            {code}
+          </span>
+        ))}
+        <span className="landing-fiat-hint">to bank</span>
+      </p>
     </aside>
   )
 }

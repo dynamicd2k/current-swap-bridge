@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { FIAT_CURRENCIES, FIAT_LIST } from '../lib/fiat'
+import { FIAT_CODES, FIAT_LIST } from '../lib/fiat'
 
 const STORAGE_KEY = 'current.why.accepted.v1'
 const AUTO_CLOSE_MS = 5000
@@ -122,8 +122,7 @@ export function WhyCurrent({
           </p>
           <h2 id="why-title">A swap aggregator that actually covers the money people use.</h2>
           <p id="why-lede" className="why-lede">
-            Most aggregators stop at EVM. Current quotes, compares and signs across Ethereum L2s, Solana,
-            Bitcoin and Tron — then fuels the Tron leg in the same screen.
+            EVM, Solana, Bitcoin and Tron in one quote — with Tron gas handled in the same screen.
           </p>
 
           <ul className="why-points">
@@ -145,17 +144,14 @@ export function WhyCurrent({
               <span className="why-tag is-soon">Coming soon</span>
               <div>
                 <strong>Cash out to {FIAT_LIST}</strong>
-                <p>
-                  Crypto to bank in {FIAT_CURRENCIES.map((c) => c.code).join(' · ')}. Not live. Not an offer of
-                  money transmission.
-                </p>
+                <p>{FIAT_CODES.join(' · ')} to bank. Not live. Not an offer.</p>
               </div>
             </li>
             <li>
               <span className="why-tag is-soon">Coming soon</span>
               <div>
                 <strong>More markets</strong>
-                <p>More networks, venues and pairs. Not available in this build.</p>
+                <p>More networks and venues. Not in this build.</p>
               </div>
             </li>
           </ul>
@@ -163,9 +159,8 @@ export function WhyCurrent({
 
         <div className="why-foot">
           <aside className="why-blanket">
-            <strong>Terms and conditions apply</strong> to every quote, swap, bridge and Tron gas action on
-            Current, including {FIAT_LIST} cash-out and other coming-soon features. Coming-soon items are
-            product direction only — not live, not solicited, and not guaranteed. Current never takes custody.{' '}
+            <strong>Terms apply</strong> to every quote, swap, bridge and Tron gas action. {FIAT_LIST} cash-out
+            is coming soon — not live. Current never takes custody.{' '}
             <a href="#/terms">Terms</a> · <a href="#/risks">Risks</a> · <a href="#/privacy">Privacy</a>
           </aside>
 
@@ -187,10 +182,7 @@ export function WhyCurrent({
                   checked={checked}
                   onChange={(event) => setChecked(event.target.checked)}
                 />
-                <span>
-                  I have read and accept the Terms, Risks and Privacy policy. Terms and conditions apply to all
-                  use of Current.
-                </span>
+                <span>I accept the Terms, Risks and Privacy policy.</span>
               </label>
               <div className="why-actions">
                 <button type="button" className="btn-primary" disabled={!continueReady} onClick={finish}>

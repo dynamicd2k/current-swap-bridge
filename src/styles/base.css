@@ -855,15 +855,19 @@ noscript {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 10px;
+  gap: 6px;
   margin: 12px 0 0;
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
 }
 
 .landing-fiat-label {
   display: inline-flex;
   align-items: center;
   height: 24px;
-  padding: 0 10px;
+  padding: 0 8px;
   border-radius: 999px;
   background: rgba(154, 90, 0, 0.12);
   color: var(--warn);
@@ -874,36 +878,15 @@ noscript {
   text-transform: uppercase;
 }
 
-.landing-fiat-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.landing-fiat-list li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 11px 0 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px dashed var(--line-strong);
-  color: var(--text-dim);
-}
-
 .landing-fiat-code {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 34px;
-  height: 22px;
-  padding: 0 6px;
+  height: 24px;
+  padding: 0 8px;
   border-radius: 999px;
-  background: var(--accent-soft);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--line);
   color: var(--accent);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -911,9 +894,9 @@ noscript {
   letter-spacing: 0.04em;
 }
 
-.landing-fiat-name {
-  font-size: 13px;
-  font-weight: 600;
+.landing-fiat-hint {
+  color: var(--text-faint);
+  font-weight: 500;
 }
 
 .landing-stack .deck {
@@ -1298,6 +1281,8 @@ noscript {
 
   .landing-stack,
   .composer {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
     min-height: 0;
     height: 100%;
@@ -1420,34 +1405,12 @@ noscript {
   }
 
   .landing-banner {
-    padding: 18px var(--shell-pad) 14px;
     border-radius: 22px 22px 0 0;
   }
 
-  .landing-banner h1 {
-    margin-top: 12px;
-    font-size: clamp(34px, 2.8vw, 44px);
-    line-height: 1.02;
-  }
-
-  .landing-lede {
-    margin-top: 8px;
-    font-size: 15px;
-    line-height: 1.45;
-  }
-
-  .landing-networks {
-    margin-top: 12px;
-    gap: 6px;
-  }
-
-  .landing-networks li {
-    height: 28px;
-    padding: 0 10px;
-    font-size: 13px;
-  }
-
   .landing-stack {
+    display: flex;
+    flex-direction: column;
     min-height: 0;
     height: 100%;
     overflow: hidden;
@@ -1455,6 +1418,31 @@ noscript {
 
   .landing-banner {
     flex: none;
+    padding: 14px var(--shell-pad) 10px;
+  }
+
+  .landing-banner h1 {
+    margin-top: 8px;
+    font-size: clamp(28px, 2.4vw, 36px);
+  }
+
+  .landing-lede {
+    margin-top: 6px;
+    font-size: 14px;
+  }
+
+  .landing-networks {
+    margin-top: 10px;
+  }
+
+  .landing-networks li {
+    height: 26px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+
+  .landing-fiat {
+    margin-top: 8px;
   }
 
   .landing-stack .deck {
@@ -1462,6 +1450,7 @@ noscript {
     min-height: 0;
     height: auto;
     border-radius: 0 0 22px 22px;
+    overflow: auto;
   }
 
   .layout.is-ready {
@@ -1658,6 +1647,45 @@ noscript {
 
   .header {
     padding: 6px var(--gutter);
+  }
+}
+
+/* Short viewports: free vertical space for the composer. */
+@media (max-height: 720px) {
+  .ticker {
+    display: none;
+  }
+
+  .terms-blanket {
+    display: none;
+  }
+
+  .footer {
+    padding: 4px var(--gutter);
+    font-size: 12px;
+  }
+
+  .footer span:last-child {
+    display: none;
+  }
+
+  .header {
+    padding: 6px var(--gutter);
+  }
+
+  .landing-banner {
+    padding: 8px 12px 6px;
+  }
+
+  .landing-banner h1 {
+    margin-top: 4px;
+    font-size: clamp(20px, 4vw, 26px);
+  }
+
+  .landing-lede,
+  .landing-networks,
+  .landing-fiat {
+    display: none;
   }
 }
 
@@ -2101,46 +2129,47 @@ noscript {
 
 .why-body {
   flex: 1 1 auto;
-  min-height: 16rem;
+  min-height: 0;
   overflow: auto;
 }
 
 .why-lede {
-  margin-top: 10px;
+  margin-top: 8px;
   color: var(--text-dim);
-  font-size: 15.5px;
-  line-height: 1.45;
+  font-size: 14.5px;
+  line-height: 1.4;
 }
 
 .why-points {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  margin: 14px 0 0;
+  margin: 12px 0 0;
 }
 
 .why-points li {
   display: grid;
   align-content: start;
-  gap: 6px;
-  padding: 10px 11px 11px;
-  border-radius: 16px;
+  gap: 5px;
+  min-width: 0;
+  padding: 9px 10px;
+  border-radius: 14px;
   background: rgba(255, 255, 255, 0.72);
   border: 1px solid var(--line);
 }
 
 .why-points strong {
   display: block;
-  font-size: 15.5px;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1.25;
 }
 
 .why-points p {
-  margin-top: 4px;
+  margin-top: 0;
   color: var(--text-dim);
-  font-size: 14.5px;
-  line-height: 1.4;
+  font-size: 13px;
+  line-height: 1.35;
 }
 
 .why-tag {
