@@ -10,6 +10,7 @@ import { describeJourney, routeEdges, routeKey, routeMetrics, tagRoutes, type Ro
 import { useSwap, type RouteSort } from '../state/swap'
 import { useUi } from '../state/ui'
 import { AssetButton } from './AssetButton'
+import { GasStation } from './GasStation'
 import { RecipientField } from './RecipientField'
 import { RoutePath } from './RoutePath'
 
@@ -429,10 +430,10 @@ function RouteStation({ transfer }: { transfer: Transfer }) {
   )
 }
 
-export function Flow({ transfer, locked }: { transfer: Transfer; locked: boolean }) {
+export function Flow({ transfer }: { transfer: Transfer }) {
   const flip = useSwap((s) => s.flip)
   return (
-    <div className="flow" data-locked={locked}>
+    <div className="flow">
       <FromStation transfer={transfer} />
       <div className="flip-row">
         <button type="button" className="flip" onClick={flip} aria-label="Swap direction" title="Swap direction">
@@ -443,6 +444,7 @@ export function Flow({ transfer, locked }: { transfer: Transfer; locked: boolean
       </div>
       <ToStation transfer={transfer} />
       <RouteStation transfer={transfer} />
+      {(transfer.fromFamily === 'TVM' || transfer.toFamily === 'TVM') && <GasStation transfer={transfer} />}
     </div>
   )
 }

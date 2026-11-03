@@ -54,18 +54,16 @@ export function Web3Providers({ children }: PropsWithChildren) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* reconnectOnMount off: avoids MetaMask phishing-warning loops on new *.vercel.app hosts */}
-      <WagmiProvider config={wagmiConfig} reconnectOnMount={false}>
-        <BigmiProvider config={bigmiConfig}>
+      {/* Silent EVM/Bitcoin restore. Tron stays manual so MetaMask is not prompted on load. */}
+      <WagmiProvider config={wagmiConfig} reconnectOnMount>
+        <BigmiProvider config={bigmiConfig} reconnectOnMount>
           <ConnectionProvider endpoint={solanaEndpoint}>
             {/*
-              Remember the last wallet, but do not call connect() on every page load.
-              MetaMask’s Tron adapter + EVM reconnect both prompt the extension; on a
-              flagged *.vercel.app host that becomes a phishing-warning loop.
-              disableAutoConnectOnLoad only reconnects after the user picks a wallet
-              in this session (Solana/Tron adapter APIs).
+              Solana restores a previous session quietly. Tron does not connect on load:
+              MetaMask’s Tron adapter opens the extension, which loops the phishing warning
+              on new *.vercel.app hosts. Tron still reconnects after the user picks it.
             */}
-            <SolanaWalletProvider wallets={solanaAdapters} autoConnect={false}>
+            <SolanaWalletProvider wallets={solanaAdapters} autoConnect>
               <TronWalletProvider adapters={tronAdapters} autoConnect disableAutoConnectOnLoad>
                 <SolanaBridge />
                 <TronBridge />

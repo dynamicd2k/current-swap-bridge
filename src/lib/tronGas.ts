@@ -140,6 +140,25 @@ export function trxToTopUp(resources: TronResources, need: TronGasNeed, rental?:
   return Math.max(0, Math.ceil((target - resources.trx) * 10) / 10)
 }
 
+/** Strip LI.FI SDK noise so the Gas Station never shows raw HTTPError dumps. */
+export function friendlyTronTopUpError(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error ?? '')
+  if (/no available quotes|no.?possible.?route|notfounderror|status code 404/i.test(message)) {
+    return 'No TRX top-up route is available right now. Try again shortly, or send TRX to this wallet.'
+  }
+  if (/reject|denied|cancel/i.test(message)) return 'You rejected the request in your wallet.'
+  if (/insufficient|balance/i.test(message)) return 'Not enough balance on Tron to top up TRX.'
+  const cleaned = message
+    .replace(/\s*LI\.FI SDK version:.*$/i, '')
+    .replace(/\[(?:HTTPError|NotFoundError|ValidationError|BaseError)\]\s*/gi, '')
+    .replace(/Request failed with status code \d+\.?\s*/gi, '')
+    .trim()
+  if (!cleaned || cleaned.length > 160) {
+    return 'TRX top-up is unavailable right now. Try again shortly, or send TRX to this wallet.'
+  }
+  return cleaned
+}
+
 interface TronSaveEstimate {
   error?: boolean
   message?: string

@@ -45,7 +45,7 @@ Or connect the Git repo in the Vercel dashboard. `vercel.json` already sets the 
 | Variable | Required | Notes |
 |----------|----------|--------|
 | `VITE_LIFI_API_KEY` | Yes | Restrict to your Vercel domain in portal.li.fi |
-| `VITE_LIFI_INTEGRATOR` | Yes | Default `current` |
+| `VITE_LIFI_INTEGRATOR` | Yes | Default `current`. Max 23 characters (`a-z`, `0-9`, `-`, `_`, `.`) |
 | `VITE_APP_URL` | Yes for OG | `https://your-app.vercel.app` — no trailing slash |
 | `VITE_INTEGRATOR_FEE` | No | e.g. `0.003` |
 | `VITE_RPC_*` / `VITE_ANALYTICS_URL` | No | Optional |

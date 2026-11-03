@@ -42,6 +42,8 @@ export interface ActivityItem {
   explorerLinks: ActivityLink[]
   steps: ActivityStep[]
   error?: string
+  /** Full route for interrupted transfers so Activity can restore Resume. Dropped once complete. */
+  route?: Route | RouteExtended
 }
 
 interface ActivityState {
@@ -52,7 +54,7 @@ interface ActivityState {
 
 const MAX_ITEMS = 25
 
-function routeId(route: Route | RouteExtended): string {
+export function activityIdForRoute(route: Route | RouteExtended): string {
   return route.id || `${route.fromChainId}:${route.fromToken.address}:${route.fromAmount}:${route.toChainId}`
 }
 
@@ -96,7 +98,7 @@ function snapshot(route: Route | RouteExtended, status: ActivityStatus, error: s
   })
 
   return {
-    id: routeId(route),
+    id: activityIdForRoute(route),
     startedAt: prev?.startedAt ?? Date.now(),
     updatedAt: Date.now(),
     status,
@@ -117,6 +119,7 @@ function snapshot(route: Route | RouteExtended, status: ActivityStatus, error: s
     explorerLinks,
     steps,
     error,
+    route: status === 'done' ? undefined : route,
   }
 }
 
@@ -125,10 +128,16 @@ export const useActivity = create<ActivityState>()(
     (set, get) => ({
       items: [],
       record: (route, status, error) => {
-        const id = routeId(route)
+        const id = activityIdForRoute(route)
         const prev = get().items.find((item) => item.id === id)
         const item = snapshot(route, status, error, prev)
-        set({ items: [item, ...get().items.filter((entry) => entry.id !== id)].slice(0, MAX_ITEMS) })
+        const next = [item, ...get().items.filter((entry) => entry.id !== id)].slice(0, MAX_ITEMS)
+        // Only the newest interrupted transfer keeps the route blob (localStorage size).
+        set({
+          items: next.map((entry, index) =>
+            index === 0 && entry.status !== 'done' ? entry : { ...entry, route: undefined },
+          ),
+        })
       },
       clear: () => set({ items: [] }),
     }),

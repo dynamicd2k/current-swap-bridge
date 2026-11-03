@@ -1,9 +1,12 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { useFocusTrap } from '../hooks/useFocusTrap'
 import { useExecution } from '../state/execution'
 
 export function RateConfirm() {
   const prompt = useExecution((s) => s.ratePrompt)
   const answer = useExecution((s) => s.answerRatePrompt)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(Boolean(prompt), dialogRef)
 
   useEffect(() => {
     if (!prompt) return
@@ -18,7 +21,7 @@ export function RateConfirm() {
 
   return (
     <div className="sheet-backdrop" role="presentation">
-      <div className="rate-dialog" role="alertdialog" aria-labelledby="rate-title" aria-describedby="rate-body">
+      <div ref={dialogRef} className="rate-dialog" role="alertdialog" aria-modal="true" tabIndex={-1} aria-labelledby="rate-title" aria-describedby="rate-body">
         <p className="eyebrow">Rate moved</p>
         <h2 id="rate-title">Confirm the new amount</h2>
         <p id="rate-body">

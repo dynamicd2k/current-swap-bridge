@@ -90,10 +90,12 @@ export function GasStation({ transfer }: { transfer: Transfer }) {
             onClick={() => void gas.topUp()}
           >
             {gas.topUpPay != null && gas.topUpSource
-              ? `Top up ~${fmtAmount(gas.trxWanted)} TRX · ${fmtAmount(gas.topUpPay)} ${gas.topUpSource.symbol}`
-              : gas.trxWanted >= 1
-                ? 'Finding a TRX top-up…'
-                : 'Need USDT on Tron to top up'}
+              ? `Top up ~${fmtAmount(gas.topUpOut ?? gas.trxWanted)} TRX · ${fmtAmount(gas.topUpPay)} ${gas.topUpSource.symbol}`
+              : gas.topUpError
+                ? 'TRX top-up unavailable'
+                : gas.topUpLoading || gas.trxWanted >= 1
+                  ? 'Finding a TRX top-up…'
+                  : 'Need USDT on Tron to top up'}
           </button>
           <button
             type="button"
@@ -112,13 +114,17 @@ export function GasStation({ transfer }: { transfer: Transfer }) {
 
       {gas.action === 'running' && <p className="gas-status">Confirm in your Tron wallet…</p>}
       {gas.action === 'done' && <p className="gas-status is-ok">Tron fees are topped up. You can send.</p>}
-      {(gas.error || (showActions && gas.rental && !gas.canRent && gas.trxWanted >= 1)) && (
-        <p className="gas-status is-warn">
-          {gas.error ?? 'Top up TRX first, then rent Energy. Rental is paid from this wallet to TronSave — Current never holds TRX.'}
-        </p>
+      {gas.error && <p className="gas-status is-warn">{gas.error}</p>}
+      {showActions && !gas.canTopUp && gas.topUpError && !gas.topUpLoading && (
+        <p className="gas-status is-warn">{gas.topUpError}</p>
       )}
       {showActions && gas.canRent && (
         <p className="gas-fine">Energy rental is paid to TronSave from your wallet. Current does not custody TRX.</p>
+      )}
+      {showActions && !gas.canRent && gas.rental && gas.trxWanted >= 1 && (
+        <p className="gas-fine">
+          You need about {fmtAmount(gas.trxWanted)} more TRX to cover the rental. Top up above, then rent Energy.
+        </p>
       )}
     </section>
   )

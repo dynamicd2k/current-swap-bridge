@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useFocusTrap } from '../hooks/useFocusTrap'
 import { FIAT_CODES, FIAT_LIST } from '../lib/fiat'
 
 const STORAGE_KEY = 'current.why.accepted.v1'
@@ -22,20 +23,18 @@ export function WhyCurrent({
   onClose: () => void
 }) {
   const ackId = useId()
+  const dialogRef = useRef<HTMLDivElement>(null)
   const [checked, setChecked] = useState(acceptedOnce)
+  useFocusTrap(true, dialogRef)
   const [remaining, setRemaining] = useState(AUTO_CLOSE_MS)
   const [paused, setPaused] = useState(false)
   const pausedRef = useRef(false)
   const remainingRef = useRef(AUTO_CLOSE_MS)
 
+  /** Timer and backdrop close the dialog. They do not record acceptance. */
   const dismiss = useCallback(() => {
-    if (acceptedOnce) {
-      onClose()
-      return
-    }
-    writeWhyAccepted()
-    onAccepted()
-  }, [acceptedOnce, onAccepted, onClose])
+    onClose()
+  }, [onClose])
 
   const pause = () => {
     pausedRef.current = true
@@ -104,10 +103,15 @@ export function WhyCurrent({
         aria-modal="true"
         aria-labelledby="why-title"
         aria-describedby="why-lede"
+        tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
-        onPointerEnter={pause}
-        onPointerLeave={resume}
-        onPointerCancel={resume}
+        ref={dialogRef}
+        onPointerEnter={(event) => {
+          if (event.pointerType === 'mouse') pause()
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType === 'mouse') resume()
+        }}
       >
         <div className="why-timer-track" aria-hidden>
           <span className="why-timer-bar" style={{ transform: `scaleX(${progress})` }} />

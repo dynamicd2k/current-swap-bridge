@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { ReceiptSheet } from './components/Activity'
 import { AssetPicker } from './components/AssetPicker'
 import { Flow } from './components/Flow'
@@ -9,6 +9,7 @@ import { RateConfirm } from './components/RateConfirm'
 import { PriceTicker, RouteMap } from './components/RouteMap'
 import { Ticket } from './components/Ticket'
 import { WhyCurrent } from './components/WhyCurrent'
+import { useDefaultPair } from './hooks/useDefaultPair'
 import { useLegalPage } from './hooks/useLegalPage'
 import { useTransfer } from './hooks/useTransfer'
 import { useExecution } from './state/execution'
@@ -53,7 +54,7 @@ export default function App() {
   const execStatus = useExecution((s) => s.status)
   const legal = useLegalPage()
   const [whyAccepted, setWhyAccepted] = useState(readWhyAccepted)
-  /** Always open on landing; localStorage only skips the terms checkbox. */
+  /** Opens once on first paint. Later returns to landing do not cover quote errors. */
   const [whyOpen, setWhyOpen] = useState(true)
   const reopenWhy = useCallback(() => setWhyOpen(true), [])
   const closeWhy = useCallback(() => setWhyOpen(false), [])
@@ -61,6 +62,7 @@ export default function App() {
     setWhyAccepted(true)
     setWhyOpen(false)
   }, [])
+  useDefaultPair()
   const executing = execStatus !== 'idle'
   const crossChain =
     transfer.from && transfer.to && transfer.from.chainId !== transfer.to.chainId
@@ -75,12 +77,6 @@ export default function App() {
     transfer.routes.length > 0 ||
     (tronInvolved && Boolean(transfer.amountRaw))
   const onLanding = !legal && !routesReady
-  const wasOnLanding = useRef(onLanding)
-
-  useEffect(() => {
-    if (onLanding && !wasOnLanding.current) setWhyOpen(true)
-    wasOnLanding.current = onLanding
-  }, [onLanding])
 
   return (
     <>
@@ -124,7 +120,7 @@ export default function App() {
                     </span>
                   </div>
 
-                  <Flow transfer={transfer} locked={executing} />
+                  <Flow transfer={transfer} />
                 </section>
               </div>
 

@@ -106,6 +106,7 @@ export function useTransfer() {
     refetchInterval: execStatus === 'running' ? false : 30_000,
     retry: false,
     queryFn: async ({ signal }) => {
+      if (env.integratorError) throw new Error(env.integratorError)
       const response = await getRoutes(
         sdk,
         {

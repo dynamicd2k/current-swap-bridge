@@ -3,8 +3,10 @@ import {
   convertQuoteToRoute,
   executeRoute,
   getQuote,
+  getRoutes,
   getToken,
   getTokenBalances,
+  type Route,
   type Token,
 } from '@lifi/sdk'
 import { useQuery } from '@tanstack/react-query'
@@ -18,6 +20,7 @@ import {
   assessTronGas,
   energyForTransfer,
   fetchTronResources,
+  friendlyTronTopUpError,
   quoteEnergyRental,
   createTrxPayment,
   submitEnergyRental,
@@ -46,6 +49,86 @@ export function useTronResources(address: string | undefined) {
 
 function sameTron(a?: string, b?: string) {
   return Boolean(a && b && a === b)
+}
+
+async function quoteTrxViaGetQuote(address: string, source: Token, fromAmount: bigint): Promise<Route | undefined> {
+  try {
+    const step = await getQuote(sdk, {
+      fromChain: ChainId.TRN,
+      fromToken: source.address,
+      fromAddress: address,
+      toChain: ChainId.TRN,
+      toToken: TRX_NATIVE,
+      toAddress: address,
+      fromAmount: fromAmount.toString(),
+    })
+    return convertQuoteToRoute(step)
+  } catch {
+    return undefined
+  }
+}
+
+async function quoteTrxViaGetRoutes(address: string, source: Token, fromAmount: bigint): Promise<Route | undefined> {
+  try {
+    const response = await getRoutes(sdk, {
+      fromChainId: ChainId.TRN,
+      fromTokenAddress: source.address,
+      fromAmount: fromAmount.toString(),
+      fromAddress: address,
+      toChainId: ChainId.TRN,
+      toTokenAddress: TRX_NATIVE,
+      toAddress: address,
+      options: { order: 'RECOMMENDED', slippage: 0.01 },
+    })
+    return response.routes[0]
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * Primary: priced fromAmount quote.
+ * Fallback 1: ladder of round token amounts (SunSwap often misses odd sizes).
+ * Fallback 2: LI.FI getRoutes for the preferred / full-balance amount.
+ */
+async function quoteTrxTopUpWithFallbacks(input: {
+  address: string
+  source: Token
+  balance: bigint
+  preferredAmount?: bigint
+}): Promise<Route> {
+  const { address, source, balance, preferredAmount } = input
+
+  if (preferredAmount && preferredAmount > 0n) {
+    const primary = await quoteTrxViaGetQuote(address, source, preferredAmount)
+    if (primary) return primary
+  }
+
+  // Fallback 1 — round human amounts that SunSwap usually prices.
+  const ladderUnits = [1, 2, 3, 5, 8, 10, 15, 20, 25, 50]
+  const seen = new Set<string>()
+  for (const units of ladderUnits) {
+    const raw = parseAmount(String(units), source.decimals)
+    if (!raw || raw > balance) continue
+    const key = raw.toString()
+    if (seen.has(key)) continue
+    seen.add(key)
+    const route = await quoteTrxViaGetQuote(address, source, raw)
+    if (route) return route
+  }
+  if (balance > 0n && !seen.has(balance.toString())) {
+    const route = await quoteTrxViaGetQuote(address, source, balance)
+    if (route) return route
+  }
+
+  // Fallback 2 — full route search (different aggregator path than /quote).
+  const routeAmounts = [preferredAmount, balance].filter((value): value is bigint => Boolean(value && value > 0n))
+  for (const amount of routeAmounts) {
+    const route = await quoteTrxViaGetRoutes(address, source, amount)
+    if (route) return route
+  }
+
+  throw new Error('No TRX top-up route is available right now. Try again shortly, or send TRX to this wallet.')
 }
 
 export function useTronGasStation(transfer: Transfer) {
@@ -93,29 +176,40 @@ export function useTronGasStation(transfer: Transfer) {
       if (from && fromIsTron && !isNativeToken(from) && from.address !== USDT_TRON) tokens.push(from)
       const balances = await getTokenBalances(sdk, address as string, tokens)
       const withBal = tokens.map((token, i) => ({ token, amount: balances[i]?.amount ?? 0n }))
-      const funded = withBal.find((row) => row.amount > 0n)
-      return funded ?? withBal[0]
+      // Prefer a funded token; otherwise keep USDT so the UI can say “need USDT”.
+      return withBal.find((row) => row.amount > 0n) ?? withBal[0]
     },
   })
 
   const trxWanted = resources.data && need ? trxToTopUp(resources.data, need, rental.data) : 0
   const topUpQuote = useQuery({
-    queryKey: ['tron-topup', address, sourceToken.data?.token.address, trxWanted],
-    enabled: Boolean(address && sourceToken.data && trxWanted >= 1),
+    queryKey: ['tron-topup', address, sourceToken.data?.token.address, sourceToken.data?.amount?.toString(), trxWanted],
+    enabled: Boolean(address && sourceToken.data && (sourceToken.data.amount ?? 0n) > 0n && trxWanted >= 1),
     staleTime: 20_000,
     retry: 1,
     queryFn: async () => {
       const source = sourceToken.data!.token
-      const step = await getQuote(sdk, {
-        fromChain: ChainId.TRN,
-        fromToken: source.address,
-        fromAddress: address as string,
-        toChain: ChainId.TRN,
-        toToken: TRX_NATIVE,
-        toAddress: address as string,
-        toAmount: String(Math.round(trxWanted * 1_000_000)),
+      const balance = sourceToken.data!.amount
+      if (balance <= 0n) throw new Error('Need USDT on Tron to top up TRX.')
+
+      const trx = await getToken(sdk, ChainId.TRN, TRX_NATIVE)
+      const sourcePrice = Number(source.priceUSD ?? 0)
+      const trxPrice = Number(trx.priceUSD ?? 0)
+      const priced =
+        sourcePrice > 0 && trxPrice > 0
+          ? parseAmount(
+              (((trxWanted * trxPrice) / sourcePrice) * 1.05).toFixed(Math.min(8, source.decimals)),
+              source.decimals,
+            )
+          : undefined
+
+      const route = await quoteTrxTopUpWithFallbacks({
+        address: address as string,
+        source,
+        balance,
+        preferredAmount: priced && priced > 0n ? (priced > balance ? balance : priced) : undefined,
       })
-      return { route: convertQuoteToRoute(step), source }
+      return { route, source }
     },
   })
 
@@ -143,7 +237,7 @@ export function useTronGasStation(transfer: Transfer) {
       await queryClient.invalidateQueries({ queryKey: ['balances'] })
     } catch (err) {
       setAction('failed')
-      setError(err instanceof Error ? err.message : 'Top-up failed.')
+      setError(friendlyTronTopUpError(err))
       throw err
     }
   }
@@ -163,7 +257,7 @@ export function useTronGasStation(transfer: Transfer) {
       await queryClient.invalidateQueries({ queryKey: ['tron-resources'] })
     } catch (err) {
       setAction('failed')
-      setError(err instanceof Error ? err.message : 'Energy rental failed.')
+      setError(friendlyTronTopUpError(err))
       throw err
     }
   }
@@ -186,6 +280,15 @@ export function useTronGasStation(transfer: Transfer) {
     topUpPay: topUpQuote.data
       ? toNumber(topUpQuote.data.route.fromAmount, topUpQuote.data.route.fromToken.decimals)
       : undefined,
+    topUpOut: topUpQuote.data
+      ? toNumber(topUpQuote.data.route.toAmount, topUpQuote.data.route.toToken.decimals)
+      : undefined,
+    topUpLoading: sourceToken.isFetching || topUpQuote.isFetching,
+    topUpError: topUpQuote.error
+      ? friendlyTronTopUpError(topUpQuote.error)
+      : sourceToken.data && (sourceToken.data.amount ?? 0n) <= 0n && trxWanted >= 1
+        ? 'Need USDT on Tron to top up TRX.'
+        : undefined,
     destNeedsTrx,
     tronRefuel,
     setTronRefuel,

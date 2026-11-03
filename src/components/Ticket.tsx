@@ -1,8 +1,10 @@
-import type { ExecutionAction, LiFiStepExtended, Route } from '@lifi/sdk'
+import type { Route } from '@lifi/sdk'
+import { FAMILY_LABEL, familyOf } from '../lib/chains'
 import type { useTransfer } from '../hooks/useTransfer'
 import { env } from '../lib/env'
 import { fmtAmount, fmtDuration, fmtPercent, fmtUSD, toNumber } from '../lib/format'
-import { describeJourney, routeEdges, routeKey, routeMetrics, stepLabel } from '../lib/routes'
+import { describeJourney, routeEdges, routeKey, routeMetrics } from '../lib/routes'
+import { activityIdForRoute } from '../state/activity'
 import { useExecution } from '../state/execution'
 import { useSwap } from '../state/swap'
 import { useUi } from '../state/ui'
@@ -133,136 +135,59 @@ function SlippageControl() {
   )
 }
 
-const ACTION_LABEL: Record<string, string> = {
-  PERMIT: 'Sign permit',
-  NATIVE_PERMIT: 'Sign permit',
-  CHECK_ALLOWANCE: 'Check allowance',
-  RESET_ALLOWANCE: 'Reset allowance',
-  SET_ALLOWANCE: 'Approve token spending',
-  SWAP: 'Swap transaction',
-  CROSS_CHAIN: 'Bridge transaction',
-  RECEIVING_CHAIN: 'Waiting for destination',
-}
+/** Compact status so the composer stays free while a transfer runs. Full detail lives in Activity. */
+function TransferWatch({ transfer }: { transfer: Transfer }) {
+  const status = useExecution((s) => s.status)
+  const route = useExecution((s) => s.route)
+  const error = useExecution((s) => s.error)
+  const resume = useExecution((s) => s.resume)
+  const stop = useExecution((s) => s.stop)
+  const reset = useExecution((s) => s.reset)
+  const openWalletMenu = useUi((s) => s.openWalletMenu)
+  const openReceipt = useUi((s) => s.openReceipt)
 
-function actionLabel(action: ExecutionAction): string {
-  return ACTION_LABEL[action.type] ?? 'Processing'
-}
+  if (status === 'idle' || !route) return null
 
-function actionNote(action: ExecutionAction): string {
-  if (action.status === 'ACTION_REQUIRED') return 'confirm in your wallet'
-  return (action.substatusMessage ?? action.message ?? action.status.replace(/_/g, ' ')).toLowerCase()
-}
-
-function StatusGlyph({ status }: { status: string }) {
-  if (status === 'DONE') return <span className="glyph is-done" aria-label="Done">✓</span>
-  if (status === 'FAILED' || status === 'CANCELLED') return <span className="glyph is-failed" aria-label="Failed">!</span>
-  if (status === 'NOT_STARTED') return <span className="glyph is-idle" aria-label="Waiting" />
-  return <span className="glyph is-active" aria-label="In progress" />
-}
-
-function Timeline({ route }: { route: Route }) {
-  const steps = route.steps as LiFiStepExtended[]
-  return (
-    <ol className="timeline">
-      {steps.map((step, i) => {
-        const execution = step.execution
-        const status = execution?.status ?? 'NOT_STARTED'
-        const actions = execution?.actions ?? []
-        const label = step.includedSteps?.length
-          ? step.includedSteps.map((s) => stepLabel(s.type)).join(' + ')
-          : stepLabel(step.type)
-        return (
-          <li key={step.id ?? i} className={`tl-step is-${status.toLowerCase()}`}>
-            <StatusGlyph status={status} />
-            <div className="tl-body">
-              <p className="tl-title">
-                {label} <span>via {step.toolDetails?.name ?? step.tool}</span>
-              </p>
-              <p className="tl-sub">
-                {fmtAmount(toNumber(step.action.fromAmount, step.action.fromToken.decimals))} {step.action.fromToken.symbol}
-                {' → '}
-                {step.action.toToken.symbol}
-              </p>
-              {actions.length > 0 && (
-                <ul className="tl-procs">
-                  {actions.map((action, j) => (
-                    <li key={`${action.type}-${j}`} className={`is-${action.status.toLowerCase()}`}>
-                      <span>{actionLabel(action)}</span>
-                      <em>{actionNote(action)}</em>
-                      {action.txLink && (
-                        <a href={action.txLink} target="_blank" rel="noreferrer">
-                          View tx ↗
-                        </a>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </li>
-        )
-      })}
-    </ol>
-  )
-}
-
-function Execution() {
-  const { status, route, error, resume, stop, reset } = useExecution()
-  if (!route) return null
+  const fromFamily = familyOf(route.fromChainId)
+  const sourceConnected = transfer.wallets[fromFamily].connected
   const title =
-    status === 'running' ? 'Transfer in progress' : status === 'done' ? 'Transfer complete' : 'Transfer paused'
+    status === 'running' ? 'Transfer in progress' : status === 'done' ? 'Transfer complete' : 'Transfer interrupted'
+  const pair = `${fmtAmount(toNumber(route.fromAmount, route.fromToken.decimals))} ${route.fromToken.symbol} → ${fmtAmount(toNumber(route.toAmount, route.toToken.decimals))} ${route.toToken.symbol}`
+
   return (
-    <div className={`exec is-${status}`}>
-      <div className="exec-head">
-        <h3>{title}</h3>
-        <p>
-          {fmtAmount(toNumber(route.fromAmount, route.fromToken.decimals))} {route.fromToken.symbol} →{' '}
-          {fmtAmount(toNumber(route.toAmount, route.toToken.decimals))} {route.toToken.symbol}
-        </p>
+    <div className={`transfer-watch is-${status}`}>
+      <div className="transfer-watch-copy">
+        <strong>{title}</strong>
+        <span>{pair}</span>
+        {error && <em>{error}</em>}
+        {status === 'running' && <em>Confirm prompts in your wallet. Details stay under Activity.</em>}
       </div>
-      <Timeline route={route} />
-      {status === 'running' && (
-        <p className="callout is-info">
-          <span className="callout-mark" aria-hidden>
-            i
-          </span>
-          <span>
-            <strong>Confirm in your wallet.</strong> Keep this tab open until every prompt finishes.
-          </span>
-        </p>
-      )}
-      {error && (
-        <p className={`callout ${isTronGasError(error) ? 'is-warn' : 'is-danger'}`} role="alert">
-          <span className="callout-mark" aria-hidden>
-            !
-          </span>
-          <span>
-            <strong>{isTronGasError(error) ? 'Need Energy or TRX.' : 'Transfer interrupted.'}</strong> {error}
-          </span>
-        </p>
-      )}
-      <div className="exec-actions">
+      <div className="transfer-watch-actions">
+        <button type="button" className="btn-ghost" onClick={() => openReceipt(activityIdForRoute(route))}>
+          Open Activity
+        </button>
         {status === 'running' && (
           <button type="button" className="btn-ghost" onClick={stop}>
             Stop
           </button>
         )}
-        {status === 'failed' && (
-          <>
+        {status === 'failed' &&
+          (sourceConnected ? (
             <button type="button" className="btn-primary" onClick={resume}>
               Resume
             </button>
-            <button type="button" className="btn-ghost" onClick={reset}>
-              Discard
+          ) : (
+            <button type="button" className="btn-primary" onClick={() => openWalletMenu(fromFamily)}>
+              Connect {FAMILY_LABEL[fromFamily]}
             </button>
-          </>
-        )}
-        {status === 'done' && (
-          <button type="button" className="btn-primary" onClick={reset}>
-            New transfer
+          ))}
+        {(status === 'failed' || status === 'done') && (
+          <button type="button" className="btn-ghost" onClick={reset}>
+            Dismiss
           </button>
         )}
       </div>
+      {status === 'failed' && isTronGasError(error) && <GasStation transfer={transfer} />}
     </div>
   )
 }
@@ -271,29 +196,36 @@ export function Ticket({ transfer }: { transfer: Transfer }) {
   const status = useExecution((s) => s.status)
   const start = useExecution((s) => s.start)
   const reset = useExecution((s) => s.reset)
-  const error = useExecution((s) => s.error)
   const execRoute = useExecution((s) => s.route)
   const openWalletMenu = useUi((s) => s.openWalletMenu)
+  const openReceipt = useUi((s) => s.openReceipt)
   const { selected, cta } = transfer
 
   const onCta = () => {
+    if (status === 'running' && execRoute) {
+      openReceipt(activityIdForRoute(execRoute))
+      return
+    }
     if (cta.kind === 'connect' && cta.family) return openWalletMenu(cta.family)
     if (cta.kind === 'recipient' && cta.family && !transfer.walletRecipient && !transfer.usingCustomRecipient) {
       return openWalletMenu(cta.family)
     }
-    if (cta.kind === 'ready' && selected) void start(selected)
+    if (cta.kind === 'ready' && selected) {
+      const id = activityIdForRoute(selected)
+      void start(selected)
+      openReceipt(id)
+    }
   }
 
+  const busy = status === 'running'
   const actionable =
-    cta.kind === 'ready' ||
-    cta.kind === 'connect' ||
-    (cta.kind === 'recipient' && !transfer.walletRecipient && !transfer.usingCustomRecipient)
-
-  // Persisted non-idle status without a route used to render an empty dark panel.
-  const showExecution = status !== 'idle' && Boolean(execRoute)
+    !busy &&
+    (cta.kind === 'ready' ||
+      cta.kind === 'connect' ||
+      (cta.kind === 'recipient' && !transfer.walletRecipient && !transfer.usingCustomRecipient))
 
   return (
-    <aside className={`ticket panel-enter ${selected || showExecution ? 'is-live' : ''}`} aria-label="Transfer summary">
+    <aside className={`ticket panel-enter ${selected || status !== 'idle' ? 'is-live' : ''}`} aria-label="Transfer summary">
       <div className="ticket-glow" aria-hidden />
       <div className="ticket-notch" aria-hidden />
       {status !== 'idle' && !execRoute ? (
@@ -311,13 +243,9 @@ export function Ticket({ transfer }: { transfer: Transfer }) {
             </button>
           </div>
         </>
-      ) : showExecution ? (
-        <>
-          <Execution />
-          {(status === 'failed' || isTronGasError(error)) && <GasStation transfer={transfer} />}
-        </>
       ) : (
         <>
+          <TransferWatch transfer={transfer} />
           <header className="ticket-head">
             <p className="eyebrow">Itinerary</p>
             <h2>{selected ? 'Your transfer' : 'Nothing queued yet'}</h2>
@@ -329,7 +257,6 @@ export function Ticket({ transfer }: { transfer: Transfer }) {
               Your route, fees and timing will be laid out here before you sign anything.
             </p>
           )}
-          <GasStation transfer={transfer} />
           <div className="cta-dock">
             {selected && <SlippageControl />}
             {(cta.kind === 'insufficient' || cta.kind === 'error' || cta.kind === 'noroute' || cta.kind === 'gas') && (
@@ -356,12 +283,12 @@ export function Ticket({ transfer }: { transfer: Transfer }) {
             )}
             <button
               type="button"
-              className={`btn-primary btn-cta kind-${cta.kind}`}
-              disabled={!actionable}
+              className={`btn-primary btn-cta kind-${busy ? 'refreshing' : cta.kind}`}
+              disabled={!actionable && !busy}
               onClick={onCta}
             >
-              {(cta.kind === 'loading' || cta.kind === 'refreshing') && <span className="spinner" aria-hidden />}
-              {cta.label}
+              {(cta.kind === 'loading' || cta.kind === 'refreshing') && !busy && <span className="spinner" aria-hidden />}
+              {busy ? 'View transfer in Activity' : cta.label}
             </button>
           </div>
         </>

@@ -87,6 +87,29 @@
   filter: saturate(0.6);
 }
 
+/* Gas station lives in the light composer below the route list. */
+.flow .gas-station {
+  flex: none;
+  margin: 14px 0 12px;
+  padding: 12px 12px 16px;
+  background: linear-gradient(180deg, #fff6e8, #fffdf8);
+  color: var(--text);
+}
+
+.flow .gas-meters div {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(185, 106, 0, 0.22);
+}
+
+.flow .gas-status.is-warn {
+  color: #9a3412;
+}
+
+.flow .gas-fine {
+  color: var(--text-faint);
+  padding-bottom: 2px;
+}
+
 .station {
   animation: rise 0.5s var(--ease) both;
 }
@@ -1451,8 +1474,10 @@
 
 @media (min-width: 680px) and (max-height: 860px), (min-width: 680px) and (max-width: 1099px) {
   .deck {
-    padding: 0 var(--shell-pad) 10px;
-    overflow: hidden;
+    padding: 0 var(--shell-pad) 16px;
+    /* Scroll the whole composer so Gas Station below the route list is never clipped. */
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
   .amount-input,
@@ -1471,25 +1496,30 @@
     padding: 0 0 2px;
   }
 
-  /* Let the route panel shrink inside the locked deck so .route-list can scroll. */
+  /* Grow with content; deck scrolls. Route list keeps its own max-height. */
   .flow {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: hidden;
+    flex: 1 0 auto;
+    min-height: min-content;
+    overflow: visible;
   }
 
   .flow .station:last-of-type,
   .flow .station:last-of-type .station-body {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     min-height: 0;
-    overflow: hidden;
+    overflow: visible;
+  }
+
+  .flow .gas-station {
+    margin-bottom: 4px;
+    padding-bottom: 16px;
   }
 
   .route-list,
   .route-skeletons {
-    flex: 1 1 auto;
-    max-height: none;
-    min-height: 0;
+    flex: 0 1 auto;
+    max-height: min(220px, 32vh);
+    min-height: 72px;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;

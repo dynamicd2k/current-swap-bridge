@@ -1,5 +1,6 @@
 import type { Token } from '@lifi/sdk'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useFocusTrap } from '../hooks/useFocusTrap'
 import { useChains } from '../hooks/useChains'
 import { tokenKey, useChainTokens, useTokenBalances, useTokenByAddress } from '../hooks/useTokens'
 import { useWallets } from '../hooks/useWallets'
@@ -24,6 +25,8 @@ export function AssetPicker() {
   const [picked, setChainId] = useState<number | undefined>()
   const [query, setQuery] = useState('')
   const searchRef = useRef<HTMLInputElement>(null)
+  const sheetRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(Boolean(side), sheetRef)
 
   const chains = useChains()
   const chainId = picked ?? current?.chainId ?? chains.data?.[0]?.id
@@ -106,7 +109,7 @@ export function AssetPicker() {
 
   return (
     <div className="sheet-backdrop" onPointerDown={(e) => e.target === e.currentTarget && closePicker()}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={side === 'from' ? 'Choose asset to send' : 'Choose asset to receive'}>
+      <div ref={sheetRef} className="sheet" role="dialog" aria-modal="true" tabIndex={-1} aria-label={side === 'from' ? 'Choose asset to send' : 'Choose asset to receive'}>
         <header className="sheet-head">
           <div>
             <p className="eyebrow">{side === 'from' ? 'You send' : 'You receive'}</p>
