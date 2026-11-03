@@ -61,14 +61,16 @@ export default function App() {
     setWhyAccepted(true)
     setWhyOpen(false)
   }, [])
-  const execRoute = useExecution((s) => s.route)
   const executing = execStatus !== 'idle'
   const crossChain =
     transfer.from && transfer.to && transfer.from.chainId !== transfer.to.chainId
 
   const tronInvolved = transfer.fromFamily === 'TVM' || transfer.toFamily === 'TVM'
+  // Keep ready layout for any non-idle execution, even if the route snapshot is
+  // briefly missing — requiring execRoute sent users to landing + Why banner and
+  // unmounted Ticket's orphan recovery UI.
   const routesReady =
-    (executing && Boolean(execRoute)) ||
+    executing ||
     Boolean(transfer.selected) ||
     transfer.routes.length > 0 ||
     (tronInvolved && Boolean(transfer.amountRaw))
