@@ -5,6 +5,8 @@ import { env } from './env'
 export const ENERGY_USDT_EXISTING = 65_000
 /** First USDT transfer to an address (extra Energy to open the token slot). */
 export const ENERGY_USDT_NEW = 131_000
+/** Approve step before a bridge/swap hop on Tron. */
+export const ENERGY_TRC20_APPROVE = 100_000
 export const BANDWIDTH_TRC20 = 345
 /** One hour is enough to sign and land a swap; cheaper than a 3-day rental. */
 export const RENT_DURATION_SEC = 3_600
@@ -43,8 +45,10 @@ export interface EnergyQuote {
   available: number
 }
 
-export function energyForTransfer(newRecipient: boolean) {
-  return newRecipient ? ENERGY_USDT_NEW : ENERGY_USDT_EXISTING
+/** Conservative Energy budget for a TRC-20 send. Cross-chain routes usually need an approve too. */
+export function energyForTransfer(newRecipient: boolean, crossChain = false) {
+  const send = newRecipient ? ENERGY_USDT_NEW : ENERGY_USDT_EXISTING
+  return crossChain ? send + ENERGY_TRC20_APPROVE : send
 }
 
 export function fmtEnergy(value: number) {

@@ -168,9 +168,10 @@ export function useTransfer() {
   const tronResources = useTronResources(fromFamily === 'TVM' ? sender : undefined)
   const senderNeedsGas = useMemo(() => {
     if (fromFamily !== 'TVM' || !from || isNativeToken(from) || !tronResources.data) return false
-    const newRecipient = Boolean(recipient && sender && recipient !== sender)
-    return assessTronGas(tronResources.data, energyForTransfer(newRecipient)).blocked
-  }, [fromFamily, from, tronResources.data, recipient, sender])
+    const knownSelfSend = Boolean(recipient && sender && recipient === sender)
+    const crossChain = Boolean(to && from.chainId !== to.chainId)
+    return assessTronGas(tronResources.data, energyForTransfer(!knownSelfSend, crossChain)).blocked
+  }, [fromFamily, from, to, tronResources.data, recipient, sender])
 
   const stale =
     !!selected &&

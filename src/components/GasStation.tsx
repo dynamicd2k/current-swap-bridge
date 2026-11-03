@@ -38,16 +38,21 @@ export function GasStation({ transfer }: { transfer: Transfer }) {
         <span className="gas-pill">Tron</span>
       </header>
 
-      {gas.blocked ? (
+      {gas.loading || (gas.fromIsTron && !resources) ? (
+        <p className="gas-copy">Checking Energy, Bandwidth and TRX…</p>
+      ) : gas.blocked ? (
         <p className="gas-copy">This wallet needs Energy or TRX before you can send.</p>
-      ) : need?.wasteful ? (
+      ) : need && need.energyDeficit > 0 ? (
         <p className="gas-copy">
-          This send would burn ~{fmtAmount(need.burnTrx)} TRX for Energy. Renting is cheaper.
+          This send would burn ~{fmtAmount(need.burnTrx)} TRX for Energy
+          {need.wasteful ? '. Renting is cheaper.' : '.'}
         </p>
       ) : gas.destNeedsTrx ? (
         <p className="gas-copy">The Tron destination has little TRX. Add some for fees on arrival, or top up here.</p>
-      ) : (
+      ) : need ? (
         <p className="gas-copy is-quiet">Energy and TRX look sufficient for this transfer.</p>
+      ) : (
+        <p className="gas-copy is-quiet">Connect the details above to estimate Energy for this transfer.</p>
       )}
 
       {resources && (

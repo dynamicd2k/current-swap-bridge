@@ -246,17 +246,19 @@ export function Ticket({ transfer }: { transfer: Transfer }) {
       ) : (
         <>
           <TransferWatch transfer={transfer} />
-          <header className="ticket-head">
-            <p className="eyebrow">Itinerary</p>
-            <h2>{selected ? 'Your transfer' : 'Nothing queued yet'}</h2>
-          </header>
-          {selected ? (
-            <Summary key={routeKey(selected)} route={selected} transfer={transfer} />
-          ) : (
-            <p className="ticket-empty">
-              Your route, fees and timing will be laid out here before you sign anything.
-            </p>
-          )}
+          <div className="ticket-scroll">
+            <header className="ticket-head">
+              <p className="eyebrow">Itinerary</p>
+              <h2>{selected ? 'Your transfer' : 'Nothing queued yet'}</h2>
+            </header>
+            {selected ? (
+              <Summary key={routeKey(selected)} route={selected} transfer={transfer} />
+            ) : (
+              <p className="ticket-empty">
+                Your route, fees and timing will be laid out here before you sign anything.
+              </p>
+            )}
+          </div>
           <div className="cta-dock">
             {selected && <SlippageControl />}
             {(cta.kind === 'insufficient' || cta.kind === 'error' || cta.kind === 'noroute' || cta.kind === 'gas') && (

@@ -146,13 +146,11 @@ export function useTronGasStation(transfer: Transfer) {
   const address = wallets.TVM.address
   const resources = useTronResources(involved ? address : undefined)
 
-  const newRecipient = Boolean(
-    fromIsTron &&
-      transfer.recipient &&
-      address &&
-      !sameTron(transfer.recipient, address),
-  )
-  const energyNeeded = fromIsTron && from && !isNativeToken(from) ? energyForTransfer(newRecipient) : 0
+  // Until we know the recipient is this wallet, budget for a new token slot (safer than a false “sufficient”).
+  const knownSelfSend = Boolean(fromIsTron && transfer.recipient && address && sameTron(transfer.recipient, address))
+  const crossChain = Boolean(from && to && from.chainId !== to.chainId)
+  const energyNeeded =
+    fromIsTron && from && !isNativeToken(from) ? energyForTransfer(!knownSelfSend, crossChain) : 0
   const need = useMemo<TronGasNeed | undefined>(() => {
     if (!resources.data || !energyNeeded) return undefined
     return assessTronGas(resources.data, energyNeeded)
@@ -160,7 +158,7 @@ export function useTronGasStation(transfer: Transfer) {
 
   const rental = useQuery({
     queryKey: ['tron-energy-quote', address, energyNeeded, need?.energyDeficit],
-    enabled: Boolean(address && need && (need.blocked || need.wasteful) && need.energyDeficit > 0),
+    enabled: Boolean(address && need && need.energyDeficit > 0),
     staleTime: 30_000,
     retry: 1,
     queryFn: () => quoteEnergyRental(address as string, Math.max(need!.energyDeficit, energyNeeded)),
@@ -168,7 +166,7 @@ export function useTronGasStation(transfer: Transfer) {
 
   const sourceToken = useQuery({
     queryKey: ['tron-gas-source', address, from?.address],
-    enabled: Boolean(address && (need?.blocked || need?.wasteful || (toIsTron && !fromIsTron))),
+    enabled: Boolean(address && ((need && need.energyDeficit > 0) || (toIsTron && !fromIsTron))),
     staleTime: 60_000,
     queryFn: async () => {
       const usdt = await getToken(sdk, ChainId.TRN, USDT_TRON)
@@ -215,7 +213,7 @@ export function useTronGasStation(transfer: Transfer) {
 
   const destNeedsTrx = Boolean(toIsTron && !fromIsTron && resources.data && resources.data.trx < 5)
   const relevant = involved && (Boolean(address) || fromIsTron || toIsTron)
-  const low = Boolean(need?.blocked || need?.wasteful || destNeedsTrx)
+  const low = Boolean((need && need.energyDeficit > 0) || destNeedsTrx)
 
   const topUp = async () => {
     const quoted = topUpQuote.data
