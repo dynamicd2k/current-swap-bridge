@@ -202,12 +202,11 @@ export function ReceiptSheet() {
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        tabIndex={-1}
         aria-label="Transfer receipt"
       >
         <header className="receipt-head">
           <p className={`activity-status is-${liveStatus}`}>{statusLabel(liveStatus)}</p>
-          <button type="button" className="icon-btn" onClick={close} aria-label="Close receipt">
+          <button type="button" className="icon-btn" data-initial-focus onClick={close} aria-label="Close receipt">
             ×
           </button>
         </header>

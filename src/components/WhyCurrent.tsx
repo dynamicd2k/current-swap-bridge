@@ -14,10 +14,12 @@ function writeWhyAccepted() {
 }
 
 export function WhyCurrent({
+  open,
   acceptedOnce,
   onAccepted,
   onClose,
 }: {
+  open: boolean
   acceptedOnce: boolean
   onAccepted: () => void
   onClose: () => void
@@ -25,11 +27,11 @@ export function WhyCurrent({
   const ackId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
   const [checked, setChecked] = useState(acceptedOnce)
-  useFocusTrap(true, dialogRef)
   const [remaining, setRemaining] = useState(AUTO_CLOSE_MS)
   const [paused, setPaused] = useState(false)
   const pausedRef = useRef(false)
   const remainingRef = useRef(AUTO_CLOSE_MS)
+  useFocusTrap(open, dialogRef)
 
   /** Timer and backdrop close the dialog. They do not record acceptance. */
   const dismiss = useCallback(() => {
@@ -47,6 +49,11 @@ export function WhyCurrent({
   }
 
   useEffect(() => {
+    if (!open) return
+    remainingRef.current = AUTO_CLOSE_MS
+    setRemaining(AUTO_CLOSE_MS)
+    pausedRef.current = false
+    setPaused(false)
     let frame = 0
     let last = performance.now()
     const tick = (now: number) => {
@@ -64,9 +71,10 @@ export function WhyCurrent({
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [dismiss])
+  }, [open, dismiss])
 
   useEffect(() => {
+    if (!open) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
       if (!acceptedOnce) {
@@ -77,7 +85,7 @@ export function WhyCurrent({
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [acceptedOnce, onClose])
+  }, [open, acceptedOnce, onClose])
 
   const continueReady = acceptedOnce || checked
   const secondsLeft = Math.max(1, Math.ceil(remaining / 1000))
@@ -88,6 +96,8 @@ export function WhyCurrent({
     writeWhyAccepted()
     onAccepted()
   }
+
+  if (!open) return null
 
   return (
     <div
@@ -103,7 +113,6 @@ export function WhyCurrent({
         aria-modal="true"
         aria-labelledby="why-title"
         aria-describedby="why-lede"
-        tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
         ref={dialogRef}
         onPointerEnter={(event) => {
@@ -170,7 +179,7 @@ export function WhyCurrent({
 
           {acceptedOnce ? (
             <div className="why-actions">
-              <button type="button" className="btn-ghost" onClick={onClose}>
+              <button type="button" className="btn-ghost" data-initial-focus onClick={onClose}>
                 Close
               </button>
               <button type="button" className="btn-primary" onClick={onClose}>
@@ -183,6 +192,7 @@ export function WhyCurrent({
                 <input
                   id={ackId}
                   type="checkbox"
+                  data-initial-focus
                   checked={checked}
                   onChange={(event) => setChecked(event.target.checked)}
                 />

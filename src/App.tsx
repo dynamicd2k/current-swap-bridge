@@ -120,7 +120,7 @@ export default function App() {
                     </span>
                   </div>
 
-                  <Flow transfer={transfer} />
+                  <Flow transfer={transfer} locked={execStatus === 'running'} />
                 </section>
               </div>
 
@@ -130,8 +130,8 @@ export default function App() {
         </>
       )}
       <Footer />
-      {onLanding && whyOpen && (
-        <WhyCurrent acceptedOnce={whyAccepted} onAccepted={acceptWhy} onClose={closeWhy} />
+      {onLanding && (
+        <WhyCurrent open={whyOpen} acceptedOnce={whyAccepted} onAccepted={acceptWhy} onClose={closeWhy} />
       )}
       <AssetPicker />
       <ReceiptSheet />

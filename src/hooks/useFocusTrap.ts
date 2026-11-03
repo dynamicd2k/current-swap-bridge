@@ -3,6 +3,13 @@ import { useEffect, type RefObject } from 'react'
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
+function tabbables(root: HTMLElement) {
+  // tabIndex === -1 is for programmatic focus only — never part of the Tab cycle.
+  return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+    (el) => el.tabIndex !== -1 && !el.hasAttribute('disabled'),
+  )
+}
+
 /** Keep Tab inside an open dialog and restore focus when it closes. */
 export function useFocusTrap(active: boolean, containerRef: RefObject<HTMLElement | null>) {
   useEffect(() => {
@@ -11,22 +18,19 @@ export function useFocusTrap(active: boolean, containerRef: RefObject<HTMLElemen
     if (!root) return
 
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    const focusables = () =>
-      [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.tabIndex !== -1 && !el.hasAttribute('disabled'))
 
-    // Prefer the dialog shell (tabIndex=-1) so the first legal link is not outlined on open.
     if (!root.contains(document.activeElement)) {
+      // Prefer an explicit start control; never rely on tabIndex=-1 nodes in the Tab order.
       const preferred =
         root.querySelector<HTMLElement>('[data-initial-focus]') ??
-        (root.tabIndex >= -1 && root.hasAttribute('tabindex') ? root : undefined) ??
-        focusables().find((el) => el.tagName !== 'A') ??
-        focusables()[0]
+        tabbables(root).find((el) => el.tagName !== 'A') ??
+        tabbables(root)[0]
       preferred?.focus({ preventScroll: true })
     }
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Tab') return
-      const list = focusables()
+      const list = tabbables(root)
       if (list.length === 0) return
       const first = list[0]
       const last = list[list.length - 1]

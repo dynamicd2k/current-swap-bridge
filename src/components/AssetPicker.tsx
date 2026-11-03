@@ -109,7 +109,7 @@ export function AssetPicker() {
 
   return (
     <div className="sheet-backdrop" onPointerDown={(e) => e.target === e.currentTarget && closePicker()}>
-      <div ref={sheetRef} className="sheet" role="dialog" aria-modal="true" tabIndex={-1} aria-label={side === 'from' ? 'Choose asset to send' : 'Choose asset to receive'}>
+      <div ref={sheetRef} className="sheet" role="dialog" aria-modal="true" aria-label={side === 'from' ? 'Choose asset to send' : 'Choose asset to receive'}>
         <header className="sheet-head">
           <div>
             <p className="eyebrow">{side === 'from' ? 'You send' : 'You receive'}</p>
@@ -144,6 +144,7 @@ export function AssetPicker() {
               <span className="sr-only">Search tokens</span>
               <input
                 ref={searchRef}
+                data-initial-focus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={`Search ${chain?.name ?? 'tokens'} by name or paste an address`}

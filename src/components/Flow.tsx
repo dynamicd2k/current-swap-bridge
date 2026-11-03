@@ -430,10 +430,10 @@ function RouteStation({ transfer }: { transfer: Transfer }) {
   )
 }
 
-export function Flow({ transfer }: { transfer: Transfer }) {
+export function Flow({ transfer, locked = false }: { transfer: Transfer; locked?: boolean }) {
   const flip = useSwap((s) => s.flip)
   return (
-    <div className="flow">
+    <div className="flow" data-locked={locked ? 'true' : undefined}>
       <FromStation transfer={transfer} />
       <div className="flip-row">
         <button type="button" className="flip" onClick={flip} aria-label="Swap direction" title="Swap direction">
@@ -444,7 +444,9 @@ export function Flow({ transfer }: { transfer: Transfer }) {
       </div>
       <ToStation transfer={transfer} />
       <RouteStation transfer={transfer} />
-      {(transfer.fromFamily === 'TVM' || transfer.toFamily === 'TVM') && <GasStation transfer={transfer} />}
+      {!locked && (transfer.fromFamily === 'TVM' || transfer.toFamily === 'TVM') && (
+        <GasStation transfer={transfer} />
+      )}
     </div>
   )
 }

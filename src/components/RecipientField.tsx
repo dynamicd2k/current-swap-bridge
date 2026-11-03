@@ -17,7 +17,8 @@ export function RecipientField({ transfer }: { transfer: Transfer }) {
   if (!toFamily) return null
 
   const showInput = usingCustomRecipient || editing || !walletRecipient
-  const invalid = usingCustomRecipient && !isValidAddress(toFamily, customRecipient.trim())
+  // Store and validate the same string — addresses never need surrounding whitespace.
+  const invalid = customRecipient.length > 0 && !isValidAddress(toFamily, customRecipient)
 
   return (
     <div className={`recipient ${invalid ? 'is-invalid' : ''}`}>
@@ -27,8 +28,7 @@ export function RecipientField({ transfer }: { transfer: Transfer }) {
         <div className="recipient-input">
           <input
             value={customRecipient}
-            onChange={(e) => setCustomRecipient(e.target.value)}
-            onBlur={(e) => setCustomRecipient(e.target.value.trim())}
+            onChange={(e) => setCustomRecipient(e.target.value.trim())}
             placeholder={EXPLORER_HINT[toFamily]}
             spellCheck={false}
             autoComplete="off"

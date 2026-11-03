@@ -21,7 +21,7 @@ export function RateConfirm() {
 
   return (
     <div className="sheet-backdrop" role="presentation">
-      <div ref={dialogRef} className="rate-dialog" role="alertdialog" aria-modal="true" tabIndex={-1} aria-labelledby="rate-title" aria-describedby="rate-body">
+      <div ref={dialogRef} className="rate-dialog" role="alertdialog" aria-modal="true" aria-labelledby="rate-title" aria-describedby="rate-body">
         <p className="eyebrow">Rate moved</p>
         <h2 id="rate-title">Confirm the new amount</h2>
         <p id="rate-body">
@@ -32,7 +32,7 @@ export function RateConfirm() {
           <button type="button" className="btn-ghost" onClick={() => answer(false)}>
             Cancel
           </button>
-          <button type="button" className="btn-primary" onClick={() => answer(true)}>
+          <button type="button" className="btn-primary" data-initial-focus onClick={() => answer(true)}>
             Continue
           </button>
         </div>
